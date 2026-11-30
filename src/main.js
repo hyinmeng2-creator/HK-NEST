@@ -1,5 +1,6 @@
 // 入口：初始化 store、绑定界面事件、订阅刷新。
 import { initStore, subscribe, getState, selectThread, setThreadFilter, setStockFilter,
+  setSearchCriteria, resetSearch,
   sendAgentMessage, confirmSend, pushProperty, pushEstateProfile, addPropertyFromCoop,
   flagMessage, resetDemoData } from "./store/store.js";
 import { createPersistAdapter } from "./persist/localStorage.js";
@@ -64,6 +65,20 @@ function bindEvents() {
   document.querySelectorAll("[data-stock-tab]").forEach(btn => {
     btn.addEventListener("click", () => setStockFilter(btn.dataset.stockTab));
   });
+
+  // 房源检索：关键词 / 地段 / 户型 / 租金区间；条件经 PropertyPort 适配器匹配
+  const kwInput = $("searchKeyword");
+  if (kwInput) kwInput.addEventListener("input", () => setSearchCriteria({ keyword: kwInput.value }));
+  const districtSel = $("searchDistrict");
+  if (districtSel) districtSel.addEventListener("change", e => setSearchCriteria({ district: e.target.value }));
+  const roomSel = $("searchRoomType");
+  if (roomSel) roomSel.addEventListener("change", e => setSearchCriteria({ roomType: e.target.value }));
+  const minInput = $("searchMinPrice");
+  if (minInput) minInput.addEventListener("input", e => setSearchCriteria({ minPrice: e.target.value }));
+  const maxInput = $("searchMaxPrice");
+  if (maxInput) maxInput.addEventListener("input", e => setSearchCriteria({ maxPrice: e.target.value }));
+  const resetSearchBtn = $("btnResetSearch");
+  if (resetSearchBtn) resetSearchBtn.addEventListener("click", resetSearch);
 
   // 对话流内按钮（确认发送 / 推送房源）
   $("dialogueStream").addEventListener("click", async (e) => {
@@ -131,6 +146,7 @@ function bindEvents() {
   });
 
   // 顶部导航
+  $("btnGuide").addEventListener("click", () => openModal("guideModal"));
   $("btnCoop").addEventListener("click", () => openModal("coopModal"));
   $("btnCompliance").addEventListener("click", () => openModal("complianceModal"));
   $("btnVisitor").addEventListener("click", () => {
@@ -163,3 +179,12 @@ subscribe(renderAll);
 bindEvents();
 renderThemePicker();
 renderAll();
+
+// 首次打开自动弹出演示指引；之后可从顶部「演示指引」再次查看
+const GUIDE_FLAG = "hk-nest-guide-seen";
+let guideSeen = false;
+try { guideSeen = localStorage.getItem(GUIDE_FLAG); } catch { /* 忽略 */ }
+if (!guideSeen) {
+  openModal("guideModal");
+  try { localStorage.setItem(GUIDE_FLAG, "1"); } catch { /* 忽略 */ }
+}

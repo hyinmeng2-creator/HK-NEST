@@ -2,8 +2,8 @@
 // 业务代码只依赖这里的接口；接真实模型/房源/消息渠道时，实现同名方法即可替换。
 
 export const AiPort = {
-  /** 根据会话与关联房源生成三语草稿 */
-  async draftReply(thread, properties) { throw new Error("AiPort 未实现"); }
+  /** 根据会话、关联房源与区域画像生成三语草稿 */
+  async draftReply(thread, properties, estates) { throw new Error("AiPort 未实现"); }
 };
 
 export const MessagingPort = {

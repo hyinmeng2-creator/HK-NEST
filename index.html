@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Jojo · 28Hse / House730 · 三语接待</title>
+<title>Jojo 客服工作台 · 28Hse / House730 三语接待</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231E3D34'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F1E6D2' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
 <script>
   // 渲染前先套用已存主题，避免首屏闪烁
   try { var _t = localStorage.getItem("hk-nest-theme"); if (_t) document.documentElement.dataset.theme = _t; } catch (e) {}
@@ -115,6 +116,16 @@
   .prop-status-closed { font-size: 12px; color: var(--danger); font-weight: 600; white-space: nowrap; }
   .prop-empty { font-size: 13px; color: var(--muted); padding: 12px 0; }
 
+  .prop-search { padding: 0 18px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .prop-search-row { display: flex; gap: 8px; }
+  .prop-search input, .prop-search select {
+    width: 100%; border: 1px solid var(--line); background: var(--surface-2);
+    border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--ink); outline: none;
+  }
+  .prop-search input:focus, .prop-search select:focus { border-color: var(--brass); }
+  .prop-search-row .btn-pill-light { flex: none; padding: 6px 12px; }
+  .prop-result-count { font-size: 12px; color: var(--muted); }
+
   .context-sec-estate { padding: 18px; flex: 1; }
   .estate-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .estate-header h3 { font-family: var(--serif); font-size: 17px; }
@@ -131,6 +142,10 @@
 
   .draft-tag { display: inline-block; font-size: 11px; color: var(--brass); background: var(--brass-soft); border-radius: 10px; padding: 2px 9px; margin-left: 6px; font-weight: 600; }
   .msg-translation { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .msg-terms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .term-chip { font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px 8px; color: var(--ink-2); }
+  .term-chip em { font-style: normal; color: var(--brass); margin-left: 5px; }
+  .msg-issues { font-size: 12px; color: var(--danger); margin-top: 6px; }
   .msg-badge { display: inline-block; font-size: 11px; color: var(--pine); background: var(--brass-soft); border-radius: 10px; padding: 2px 9px; margin-top: 6px; font-weight: 600; }
   .review-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
   .review-meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -150,6 +165,11 @@
   .modal-body input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: 13px; margin-top: 10px; background: var(--surface-2); }
   .modal-close-btn { border: none; background: transparent; font-size: 20px; cursor: pointer; color: var(--muted); }
   .audit-box { background: var(--surface-2); border: 1px solid var(--line); padding: 14px; border-radius: 14px; font-size: 12.5px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .guide-roles { display: flex; gap: 10px; }
+  .guide-role { flex: 1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; }
+  .guide-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; }
+  .guide-steps li::marker { color: var(--brass); font-weight: 700; }
+  .guide-boundary { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12.5px; line-height: 1.7; }
 
   .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #FFFFFF; padding: 11px 24px; border-radius: 24px; font-size: 13.5px; box-shadow: var(--shadow-md); display: none; z-index: 2000; }
 </style>
@@ -159,9 +179,10 @@
 <header class="top-nav">
   <div class="brand-group">
     <div class="brand-logo">Jojo</div>
-    <div class="brand-sub">28Hse / House730 · 三语接待</div>
+    <div class="brand-sub">代理工作台（客服端）· 28Hse / House730</div>
   </div>
   <div class="nav-actions">
+    <button class="nav-btn" id="btnGuide">演示指引</button>
     <button class="nav-btn" id="btnCoop">行家群录盘</button>
     <button class="nav-btn" id="btnCompliance">合规记录</button>
     <button class="nav-btn" id="btnVisitor">访客链接</button>
@@ -176,9 +197,9 @@
     <div class="threads-head">
       <h2>会话</h2>
       <div class="threads-filter">
-        <span data-filter="all">全部</span> /
+        <span data-filter="all" class="active">全部</span> /
         <span data-filter="ai">自动</span> /
-        <span data-filter="human" class="active">待跟进</span>
+        <span data-filter="human">待跟进</span>
       </div>
     </div>
     <div class="threads-list" id="threadContainer"></div>
@@ -217,6 +238,24 @@
         <button class="stock-tab active" data-stock-tab="active">在盘</button>
         <button class="stock-tab" data-stock-tab="closed">已租/已售</button>
         <button class="stock-tab" data-stock-tab="all">全部</button>
+      </div>
+      <div class="prop-search">
+        <input type="text" id="searchKeyword" placeholder="搜索屋苑 / 大厦 / 配套 / 目标客群" autocomplete="off" />
+        <div class="prop-search-row">
+          <select id="searchDistrict" aria-label="地段筛选"><option value="">全部地段</option></select>
+          <select id="searchRoomType" aria-label="户型筛选">
+            <option value="">全部户型</option>
+            <option value="suite">套房</option>
+            <option value="studio">开放 / studio</option>
+            <option value="two">两房 / 2x1</option>
+          </select>
+        </div>
+        <div class="prop-search-row">
+          <input type="number" id="searchMinPrice" placeholder="最低月租" min="0" />
+          <input type="number" id="searchMaxPrice" placeholder="最高月租" min="0" />
+          <button type="button" class="btn-pill-light" id="btnResetSearch">重置</button>
+        </div>
+        <div class="prop-result-count" id="propCount"></div>
       </div>
       <div id="propertyList"></div>
     </section>
@@ -271,6 +310,38 @@
     <div class="modal-body">
       <p>把以下链接发给客户，可在访客页打开当前会话；代理发出的中文消息会按客户语言显示对应译文（本地词库兜底，未命中片段标注「待翻译」）：</p>
       <input type="text" id="visitorLink" readonly />
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="guideModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h4>演示指引 · 这套系统在做什么</h4>
+      <button class="modal-close-btn">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:10px;">这是一个香港地产 <strong>三语接待工作台（MVP 原型）</strong>，完整演示：客户咨询 → 合规分级 → 自动 / 人工回复 → 推送房源与周边画像 → 留痕复盘 的闭环。</p>
+
+      <div class="guide-roles">
+        <div class="guide-role"><strong>客服端（本页）</strong><br/>代理内部使用：会话分流、合规拦截、推房源 / 画像、复盘留痕、录盘。</div>
+        <div class="guide-role"><strong>客户端（访客链接）</strong><br/>客户只看到对话和输入框，看不到房源库、合规规则与后台留痕。</div>
+      </div>
+
+      <p style="margin:14px 0 8px;"><strong>推荐演示顺序（约 2 分钟）</strong></p>
+      <ol class="guide-steps">
+        <li>左侧点击任意客户，中间查看对话；右上角四个色板可切换界面配色。</li>
+        <li>点右上「访客链接」复制，新标签页打开客户端，发一句“请问这套还在吗？”；回到本页可看到 AI 自动回复（标记「待复盘」）。</li>
+        <li>打开「合规记录」：上方是监管审计留痕，下方是自动回复复盘队列，可点「无误 / 标记有误」。</li>
+        <li>在右侧房源区按地段、月租区间、户型、关键词检索匹配客户需求的房源，点「在盘 | 发送」推给客户；画像区点「发给客户」推送周边五维画像。</li>
+        <li>在客户端发敏感句“我想落訂，係咪凶宅？”→ 系统自动转人工，不自动回复。</li>
+        <li>选英文客户 David Miller，客服端用中文回复，客户端收到对应英文译文。</li>
+      </ol>
+
+      <p style="margin:14px 0 8px;"><strong>当前版本边界（如实说明）</strong></p>
+      <div class="guide-boundary">
+        AI 草稿、翻译、消息渠道均为<strong>本地 mock / 词库兜底</strong>，未接真实大模型与外部 API；房源为导入的演示数据，存于浏览器本地。接真实服务时只需替换对应适配器，界面与流程不变。测试页 <code>tests.html</code> 共 37 项验收 / 回归用例。
+      </div>
     </div>
   </div>
 </div>

@@ -21,7 +21,8 @@
 
 <script type="module">
   import { initStore, getState, confirmSend, pushProperty, pushEstateProfile, addPropertyFromCoop,
-    setStockFilter, receiveVisitorMessage, sendAgentMessage, flagMessage, _resetForTest } from "./src/store/store.js";
+    setStockFilter, setSearchCriteria, resetSearch, listProperties,
+    receiveVisitorMessage, sendAgentMessage, flagMessage, _resetForTest } from "./src/store/store.js";
   import { assessMessage } from "./src/compliance/rules.js";
   import { checkAutoReply } from "./src/compliance/quality.js";
   import { detectLanguage } from "./src/services/language.js";
@@ -266,6 +267,84 @@
     assert(r.riskLevel === "high", "应高风险");
     assert(r.hits.some(h => h.keyword === "簽臨約"), "应命中临约");
     assert(r.hits.some(h => h.keyword === "查冊"), "应命中查册");
+  });
+
+  test("R15", "已转人工的会话后续留言不再 AI 自动回复", async () => {
+    _resetForTest();
+    const res = await receiveVisitorMessage("t4", "请问这套还在吗？");
+    assert(res.reply === null, "不应有自动回复");
+    const t = getState().threads.find(x => x.id === "t4");
+    assert(t.status === "pendingHuman", "应保持待人工");
+    assert(getState().auditLog.some(a => a.action === "humanHold"), "应有 humanHold 留痕");
+  });
+
+  test("R16", "交通类问题回复引用区域画像交通信息", async () => {
+    _resetForTest();
+    const res = await receiveVisitorMessage("t1", "请问周边有地铁站吗？");
+    assert(res.reply, "应有自动回复");
+    assert(/站|交通/.test(res.reply.text), "回复应提到交通/地铁站信息");
+  });
+
+  test("R17", "英文回复夹带中文屋苑名不被语言质检误拦", async () => {
+    _resetForTest();
+    const res = await receiveVisitorMessage("t3", "Is the flat still available?");
+    assert(res.reply, "应有自动回复");
+    assert(!res.blocked, "不应被语言不一致拦截");
+  });
+
+  test("R18", "关键词检索命中屋苑 / 大厦 / 配套", () => {
+    _resetForTest();
+    setSearchCriteria({ keyword: "西洋菜" });
+    const list = listProperties();
+    assert(list.length >= 3, "应命中多条西洋菜大厦");
+    assert(list.every(p => p.building.includes("西洋菜")), "结果均为西洋菜大厦");
+    resetSearch();
+  });
+
+  test("R19", "租金区间筛选（上限 / 下限）", () => {
+    _resetForTest();
+    setSearchCriteria({ maxPrice: 8000 });
+    let list = listProperties();
+    assert(list.every(p => Number(p.price) <= 8000), "不应超过 8000");
+    resetSearch();
+    setSearchCriteria({ minPrice: 10000 });
+    list = listProperties();
+    assert(list.every(p => Number(p.price) >= 10000), "不应低于 10000");
+    resetSearch();
+  });
+
+  test("R20", "地段 + 户型组合筛选", () => {
+    _resetForTest();
+    setSearchCriteria({ district: "尖沙咀", roomType: "studio" });
+    const list = listProperties();
+    assert(list.length > 0, "应有结果");
+    assert(list.every(p => p.district.includes("尖沙咀")), "结果均在尖沙咀");
+    assert(list.every(p => /studio|開放式|开放式/i.test(p.roomType)), "结果均为开放 / studio");
+    resetSearch();
+  });
+
+  test("R21", "重置检索恢复全部在盘", () => {
+    _resetForTest();
+    setSearchCriteria({ district: "旺角", maxPrice: 7000 });
+    assert(listProperties().length < 15, "筛选后数量应减少");
+    resetSearch();
+    assert(listProperties().length === 15, "应恢复 15 套在盘");
+  });
+
+  test("R22", "术语库命中并记录类别与译文", () => {
+    const r = translateText("这套套房有管理费，可拎包入住", "en");
+    const targets = r.matchedTerms.map(t => t.target);
+    assert(targets.includes("suite"), "套房应译 suite");
+    assert(targets.includes("management fee"), "管理费应译 management fee");
+    assert(r.matchedTerms.every(t => t.category), "术语应带类别");
+  });
+
+  test("R23", "未匹配片段进入译文 QA 清单并标记兜底", () => {
+    const r = translateText("这个房间采光很好，窗外景观安静", "en");
+    assert(r.fallback, "应标记兜底");
+    assert(r.unresolved.length > 0, "应记录未匹配片段");
+    assert(r.issues.length > 0, "应生成译后质检问题");
+    assert(r.segments.some(s => s.status === "unresolved"), "分段应有 unresolved 状态");
   });
 
   for (const c of cases) {

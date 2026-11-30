@@ -15,6 +15,15 @@ export function detectLanguage(text) {
   return "zh-Hans";
 }
 
+// 按字符占比判断主导语言：允许英文回复里夹带中文专有名词（屋苑/大厦名）不误判为中文。
+export function detectDominantLanguage(text) {
+  const t = text || "";
+  const cjk = (t.match(/[一-鿿]/g) || []).length;
+  const latin = (t.match(/[a-zA-Z]/g) || []).length;
+  if (latin > cjk) return "en";
+  return detectLanguage(t);
+}
+
 export function languageLabel(lang) {
   return { "zh-Hans": "简体中文", "zh-Hant": "繁體粵語", en: "English" }[lang] || lang;
 }

@@ -18,7 +18,10 @@ function freshState() {
     properties: structuredClone(seedProperties),
     estates: structuredClone(seedEstateProfiles),
     activeThreadId: "t4",
-    filters: { thread: "human", stock: "active" }, // stock: active / closed / all
+    filters: {
+      thread: "all", stock: "active", // thread: all / ai / human；stock: active / closed / all
+      search: { keyword: "", district: "", minPrice: "", maxPrice: "", roomType: "" } // 房源检索：关键词 / 地段 / 租金区间 / 户型
+    },
     auditLog: structuredClone(seedAuditLog)
   };
 }
@@ -113,10 +116,28 @@ export function isClosedStatus(status) {
   return ["reserved", "sold", "archived"].includes(status);
 }
 
+/** 更新房源检索条件（地段 / 价位 / 户型 / 关键词）；条件经 PropertyPort 适配器匹配。 */
+export function setSearchCriteria(partial) {
+  state.filters.search = { ...state.filters.search, ...partial };
+  persistSave();
+  emit();
+}
+
+export function resetSearch() {
+  state.filters.search = { keyword: "", district: "", minPrice: "", maxPrice: "", roomType: "" };
+  persistSave();
+  emit();
+}
+
 // ---------- 经适配器读取数据 ----------
 
 export function listProperties() {
   return getAdapters().property.search(state.filters, state.properties) || state.properties;
+}
+
+/** 检索可用地段（下拉选项来源），不随当前筛选结果收窄。 */
+export function listDistricts() {
+  return [...new Set(state.properties.map(p => p.district))];
 }
 
 export function findEstateProfile(district) {
@@ -144,6 +165,9 @@ export async function sendAgentMessage(threadId, text, source = "human") {
     sourceLang: translation.sourceLang,
     targetLang,
     translationFallback: translation.fallback,
+    translationTerms: translation.matchedTerms || [],
+    translationIssues: translation.issues || [],
+    translationUnresolved: translation.unresolved || [],
     timestamp: new Date().toISOString(),
     source,
     // 词库兜底未覆盖完整时，进入复盘队列建议人工复核
@@ -227,8 +251,15 @@ export async function receiveVisitorMessage(threadId, text) {
     return { ok: true, message: visitorMessage, assessment, reply: null };
   }
 
+  // 已升级人工的会话：后续留言不再由 AI 自动回复，留在人工队列跟进
+  if (thread.status === "pendingHuman") {
+    commit("humanHold", threadId, { status: thread.status }, { status: "pendingHuman" },
+      "会话已转人工，后续留言由持牌代理跟进，AI 不自动回复", "system");
+    return { ok: true, message: visitorMessage, assessment, reply: null, held: true };
+  }
+
   // 低风险：调用 AI 适配器生成草稿，发送前过质检
-  const draft = await adapter.ai.draftReply(thread, state.properties);
+  const draft = await adapter.ai.draftReply(thread, state.properties, state.estates);
   const check = checkAutoReply(draft.text, thread);
 
   if (!check.pass) {

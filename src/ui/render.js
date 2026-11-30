@@ -1,5 +1,5 @@
 // 渲染层：只读 state 生成 DOM，不直接修改数据。
-import { getState, isClosedStatus, getReviewQueue, listProperties, findEstateProfile } from "../store/store.js";
+import { getState, isClosedStatus, getReviewQueue, listProperties, listDistricts, findEstateProfile } from "../store/store.js";
 import { escapeHtml, formatTime, formatPrice } from "./escape.js";
 import { languageLabel } from "../services/language.js";
 
@@ -46,6 +46,9 @@ function currentThread() {
 
 export function renderThreadList() {
   const { threads, filters, activeThreadId } = getState();
+  document.querySelectorAll(".threads-filter span").forEach(span => {
+    span.classList.toggle("active", span.dataset.filter === filters.thread);
+  });
   const list = threads.filter(t => {
     if (filters.thread === "human") return t.status === "pendingHuman";
     if (filters.thread === "ai") return t.status !== "pendingHuman";
@@ -93,6 +96,15 @@ function agentBubbleHtml(m) {
   if (m.translatedText && m.translatedText !== m.text) {
     const note = m.translationFallback ? "（词库兜底，含待翻译片段）" : `已译为 ${languageLabel(m.targetLang)}`;
     lines.push(`<div class="msg-translation">${escapeHtml(note)}：${escapeHtml(m.translatedText)}</div>`);
+  }
+  if (Array.isArray(m.translationTerms) && m.translationTerms.length) {
+    const chips = m.translationTerms
+      .map(t => `<span class="term-chip">${escapeHtml(t.source)} → ${escapeHtml(t.target)}<em>${escapeHtml(t.category || "")}</em></span>`)
+      .join("");
+    lines.push(`<div class="msg-terms">术语命中：${chips}</div>`);
+  }
+  if (Array.isArray(m.translationIssues) && m.translationIssues.length) {
+    lines.push(`<div class="msg-issues">⚠ ${m.translationIssues.map(escapeHtml).join("<br/>")}</div>`);
   }
   const badge = m.autoSent ? `<div class="msg-badge ai">AI 自动 · 待复盘</div>` : "";
   return `<div class="agent-bubble">${lines.join("")}${badge}${deliveryTag(m)}</div>`;
@@ -174,6 +186,19 @@ export function renderProperties() {
   document.querySelectorAll("[data-stock-tab]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.stockTab === filters.stock);
   });
+
+  // 检索条件控件：地段选项来自全部房源；当前值与状态同步（不重建控件，避免输入丢焦点）
+  const districtSel = $("searchDistrict");
+  if (districtSel) {
+    districtSel.innerHTML = `<option value="">全部地段</option>` +
+      listDistricts().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+    districtSel.value = filters.search.district;
+  }
+  const kw = $("searchKeyword"); if (kw) kw.value = filters.search.keyword;
+  const room = $("searchRoomType"); if (room) room.value = filters.search.roomType;
+  const min = $("searchMinPrice"); if (min) min.value = filters.search.minPrice;
+  const max = $("searchMaxPrice"); if (max) max.value = filters.search.maxPrice;
+  const count = $("propCount"); if (count) count.textContent = `共 ${list.length} 套符合条件`;
 
   $("propertyList").innerHTML = list.map(p => {
     const closed = isClosedStatus(p.status);

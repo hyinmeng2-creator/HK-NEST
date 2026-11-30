@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>访客对话 · Jojo</title>
+<title>客户端对话 · Jojo 代理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231E3D34'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F1E6D2' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
 <script>
   try { var _t = localStorage.getItem("hk-nest-theme"); if (_t) document.documentElement.dataset.theme = _t; } catch (e) {}
 </script>
@@ -38,7 +39,7 @@
 <div class="phone">
   <div class="v-header">
     <h2 id="vName">客户对话</h2>
-    <p id="vMeta">Jojo · 持牌代理在线接待</p>
+    <p id="vMeta">客户端 · 与持牌代理 Jojo 对话</p>
   </div>
   <div class="v-stream" id="vStream"></div>
   <div class="v-footer">
@@ -74,7 +75,7 @@
     const t = currentThread();
     if (!t) return;
     $("vName").textContent = t.customerName;
-    $("vMeta").textContent = `客户语言：${languageLabel(t.language)}`;
+    $("vMeta").textContent = `客户端 · 客户语言：${languageLabel(t.language)}`;
 
     $("vStream").innerHTML = t.messages.map(m => {
       const side = m.role === "visitor" ? "visitor" : "agent";
