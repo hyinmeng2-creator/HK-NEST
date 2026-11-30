@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jojo · 28Hse / House730 · 三语接待</title>
+<style>
+  :root {
+    --border-color: #E2E8F0;
+    --border-light: #F1F5F9;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --bubble-visitor: #E9F2FE;
+    --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "PingFang HK", "Microsoft YaHei", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-stack);
+    background: #F8FAFC;
+    color: var(--text-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶部导航条 Header */
+  header.top-nav {
+    height: 64px;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand-group {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .brand-logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #0B2240;
+  }
+  .brand-sub {
+    font-size: 14px;
+    color: #64748B;
+    font-weight: 400;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    font-size: 15px;
+    color: var(--text-primary);
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .nav-btn:hover { opacity: 0.7; }
+  
+  .avatar-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* 主工作区 3 栏网格布局 */
+  .workspace-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 290px minmax(460px, 1fr) 330px;
+    background: #FFFFFF;
+    min-height: 0;
+  }
+
+  /* ========== 第一栏：会话列表 ========== */
+  .col-threads {
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+  }
+  .threads-head {
+    padding: 20px 20px 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .threads-head h2 {
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .threads-filter {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  .threads-filter span {
+    cursor: pointer;
+    padding: 0 2px;
+  }
+  .threads-filter span.active {
+    color: var(--text-primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .threads-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .thread-item {
+    padding: 14px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid #F8FAFC;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .thread-item:hover { background: #F8FAFC; }
+  .thread-item.active { background: #F1F5F9; }
+
+  .thread-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #E2E8F0;
+  }
+  .thread-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .thread-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .thread-row1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 3px;
+  }
+  .thread-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .thread-badge-human {
+    font-size: 11.5px;
+    color: #64748B;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+  .thread-time {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .thread-preview {
+    font-size: 13px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thread-dot {
+    width: 7px;
+    height: 7px;
+    background: #94A3B8;
+    border-radius: 50%;
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+  }
+
+  /* ========== 第二栏：对话中间栏 ========== */
+  .col-dialogue {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-color);
+    background: #FFFFFF;
+  }
+  .dialogue-head {
+    height: 72px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cur-user-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cur-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .cur-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .cur-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .cur-meta {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .dialogue-head-time {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .dialogue-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .chat-msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 90%;
+  }
+  .chat-msg-row.visitor-row {
+    align-self: flex-start;
+  }
+  .chat-bubble-visitor {
+    background: var(--bubble-visitor);
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #0F172A;
+  }
+
+  /* EAA 待人工确认卡片 */
+  .eaa-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+  .eaa-card::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 16px;
+    bottom: 16px;
+    width: 3.5px;
+    background: #0F2847;
+    border-radius: 2px;
+  }
+  .eaa-card-content {
+    margin-left: 14px;
+  }
+  .eaa-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 8px;
+  }
+  .eaa-card-list {
+    list-style: none;
+    font-size: 13.5px;
+    color: #1E293B;
+    line-height: 1.65;
+  }
+  .eaa-card-list li::before {
+    content: "• ";
+    font-weight: bold;
+  }
+
+  /* 代理拟发送框 */
+  .chat-msg-row.agent-row {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 100%;
+  }
+  .agent-msg-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .agent-draft-text {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #1E293B;
+  }
+  .btn-confirm-send {
+    align-self: flex-end;
+    background: #0B2240;
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: 0.15s;
+    box-shadow: 0 2px 4px rgba(11,34,64,0.15);
+  }
+  .btn-confirm-send:hover {
+    background: #153866;
+  }
+
+  /* 底部输入栏 */
+  .dialogue-footer {
+    height: 68px;
+    border-top: 1px solid var(--border-color);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #FFFFFF;
+  }
+  .input-hint-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .input-hint-wrap input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #334155;
+    background: transparent;
+  }
+  .input-hint-wrap input::placeholder {
+    color: #64748B;
+  }
+  .input-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .icon-tool-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #64748B;
+    padding: 4px;
+  }
+  .btn-primary-send {
+    background: #0B2240;
+    color: #FFFFFF;
+    border: none;
+    padding: 9px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  .btn-primary-send:hover { background: #153866; }
+
+  /* ========== 第三栏：房源与画像 ========== */
+  .col-context {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    overflow-y: auto;
+  }
+  
+  .context-sec-prop {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .prop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .prop-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch-pill {
+    width: 36px;
+    height: 20px;
+    background: #94A3B8;
+    border-radius: 20px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .switch-pill::after {
+    content: "";
+    position: absolute;
+    top: 2.5px;
+    left: 3px;
+    width: 15px;
+    height: 15px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .switch-pill.active {
+    background: #0F2847;
+  }
+  .switch-pill.active::after {
+    transform: translateX(15px);
+  }
+
+  .prop-item {
+    margin-bottom: 22px;
+  }
+  .prop-item:last-child { margin-bottom: 0; }
+  .prop-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .prop-price {
+    font-size: 14px;
+    color: #1E293B;
+    margin: 3px 0;
+    font-weight: 500;
+  }
+  .prop-desc-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .prop-link-send {
+    color: #0F172A;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* 屋苑周边画像 */
+  .context-sec-estate {
+    padding: 20px 24px;
+    flex: 1;
+  }
+  .estate-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .estate-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .btn-pill-light {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    font-size: 12.5px;
+    padding: 3px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .estate-sub-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .metric-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .metric-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .metric-row-text {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+  }
+  .metric-label-val {
+    font-weight: 600;
+    color: #0F172A;
+  }
+  .metric-label-val span {
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .metric-detail {
+    color: #334155;
+    font-size: 13px;
+  }
+  .metric-bar-bg {
+    width: 100%;
+    height: 4.5px;
+    background: #0B2240;
+    border-radius: 2px;
+  }
+
+  /* 模态弹窗 */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #FFFFFF;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 580px;
+    max-height: 85vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h4 { font-size: 16px; font-weight: 700; }
+  .modal-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.6;
+  }
+  .modal-body textarea {
+    width: 100%;
+    height: 100px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    margin: 10px 0;
+    outline: none;
+  }
+  .modal-close-btn {
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+    color: #64748B;
+  }
+
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0B2240;
+    color: #FFFFFF;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 13.5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: none;
+    z-index: 2000;
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="top-nav">
+  <div class="brand-group">
+    <div class="brand-logo">Jojo</div>
+    <div class="brand-sub">28Hse / House730 · 三语接待</div>
+  </div>
+
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="openModal('coopModal')">行家群录盘</button>
+    <button class="nav-btn" onclick="openModal('complianceModal')">合规记录</button>
+    <button class="nav-btn" onclick="openVisitorWindow()">访客链接</button>
+    <div class="avatar-wrap" title="Jojo (持牌代理)">
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Jojo" />
+    </div>
+  </div>
+</header>
+
+<!-- 主工作台 -->
+<div class="workspace-grid">
+  <!-- 第一栏：会话 -->
+  <aside class="col-threads">
+    <div class="threads-head">
+      <h2>会话</h2>
+      <div class="threads-filter">
+        <span onclick="filterThread('all', this)">全部</span> / 
+        <span onclick="filterThread('ai', this)">自动</span> / 
+        <span class="active" onclick="filterThread('human', this)">待跟进</span>
+      </div>
+    </div>
+
+    <div class="threads-list" id="threadContainer"></div>
+  </aside>
+
+  <!-- 第二栏：对话流 -->
+  <main class="col-dialogue">
+    <div class="dialogue-head">
+      <div class="cur-user-info">
+        <div class="cur-avatar">
+          <img id="curAvatarImg" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" alt="張先生" />
+        </div>
+        <div>
+          <div class="cur-name" id="curNameText">張先生</div>
+          <div class="cur-meta" id="curMetaText">预算 HK$880万 (买)</div>
+        </div>
+      </div>
+      <div class="dialogue-head-time" id="curTimeText">13:19</div>
+    </div>
+
+    <div class="dialogue-stream" id="dialogueStream">
+      <div class="chat-msg-row visitor-row">
+        <div class="thread-avatar" style="width:38px;height:38px;">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" alt="張先生" />
+        </div>
+        <div class="chat-bubble-visitor">
+          張先生: 太古城金殿台個業主有冇空間平啲？仲想問下間屋乾唔乾淨，如果OK我聽日直接落訂簽臨約！
+        </div>
+      </div>
+
+      <div class="eaa-card">
+        <div class="eaa-card-content">
+          <div class="eaa-card-title">待人工确认 · EAA 议价与物业核实</div>
+          <ul class="eaa-card-list">
+            <li>涉及议价与物业状况核实 (EAA红线)</li>
+            <li>高风险行为：议价 / 落订签约 / 凶宅业权核查</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="chat-msg-row agent-row" id="pendingAgentRow">
+        <div class="thread-avatar" style="width:38px;height:38px;">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Jojo" />
+        </div>
+        <div class="agent-msg-box">
+          <div class="agent-draft-text">
+            你好，多謝張生查詢！由於涉及議價、落訂簽臨約及物業狀況核實，按香港 EAA 條例，AI 嚴禁代為議價或作法律承諾。Jojo 現正為您人工跟進，我會幫您盡快做土地查冊，並與您預約睇樓。
+          </div>
+          <button class="btn-confirm-send" onclick="confirmSend()">确认并发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部输入栏 -->
+    <div class="dialogue-footer">
+      <div class="input-hint-wrap">
+        <input type="text" id="agentInput" placeholder="简体中文 · 繁體粵語 · English" onkeydown="if(event.key==='Enter') sendCustomMsg()" />
+      </div>
+      <div class="input-actions">
+        <button class="icon-tool-btn" title="快捷术语库" onclick="openModal('complianceModal')">🏷️</button>
+        <button class="btn-primary-send" onclick="sendCustomMsg()">发送</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 第三栏：房源与画像 -->
+  <aside class="col-context">
+    <section class="context-sec-prop">
+      <div class="prop-header">
+        <h3>房源</h3>
+        <div class="toggle-wrap" onclick="toggleStock()">
+          <div class="switch-pill active" id="stockSwitch"></div>
+          <span id="stockLabel">在盘 / 全部</span>
+        </div>
+      </div>
+
+      <div class="prop-item">
+        <div class="prop-title">太古城 海天花园</div>
+        <div class="prop-price">HK$23,500/月</div>
+        <div class="prop-desc-line">
+          <span>实用 580呎 (86%) · 有匙随时看</span>
+          <span class="prop-link-send" onclick="sendPropToChat('太古城 海天花园')">在盘 | 发送</span>
+        </div>
+      </div>
+
+      <div class="prop-item">
+        <div class="prop-title">黄埔花园 锦桃苑</div>
+        <div class="prop-price">HK$19,800/月</div>
+        <div class="prop-desc-line">
+          <span>实用 469呎 (89%) · 有匙可看</span>
+          <span class="prop-link-send" onclick="sendPropToChat('黄埔花园 锦桃苑')">在盘 | 发送</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="context-sec-estate">
+      <div class="estate-header">
+        <h3>屋苑周边画像</h3>
+        <button class="btn-pill-light" onclick="sendEstateToChat()">发给客户</button>
+      </div>
+      <div class="estate-sub-title">太古城 · 综合 4.8</div>
+
+      <div class="metric-group">
+        <div class="metric-item">
+          <div class="metric-row-text">
+            <div class="metric-label-val">交通通勤 <span>4.8</span></div>
+            <div class="metric-detail">太古站步行5分钟</div>
+          </div>
+          <div class="metric-bar-bg"></div>
+        </div>
+
+        <div class="metric-item">
+          <div class="metric-row-text">
+            <div class="metric-label-val">教育校网 <span>4.7</span></div>
+            <div class="metric-detail">小学14校网</div>
+          </div>
+          <div class="metric-bar-bg"></div>
+        </div>
+
+        <div class="metric-item">
+          <div class="metric-row-text">
+            <div class="metric-label-val">采购餐饮 <span>5.0</span></div>
+            <div class="metric-detail">太古城中心 APITA</div>
+          </div>
+          <div class="metric-bar-bg"></div>
+        </div>
+
+        <div class="metric-item">
+          <div class="metric-row-text">
+            <div class="metric-label-val">康体医疗 <span>4.7</span></div>
+            <div class="metric-detail">鲗鱼涌海滨公园</div>
+          </div>
+          <div class="metric-bar-bg"></div>
+        </div>
+
+        <div class="metric-item">
+          <div class="metric-row-text">
+            <div class="metric-label-val">居住氛围 <span>4.8</span></div>
+            <div class="metric-detail">实用率86%</div>
+          </div>
+          <div class="metric-bar-bg"></div>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<!-- 模态框 1：行家群录盘 -->
+<div class="modal-overlay" id="coopModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h4>WhatsApp 行家群放盘一键解析</h4>
+      <button class="modal-close-btn" onclick="closeModal('coopModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p>直接粘贴同行在群里转发的放盘短讯，系统自动提取屋苑、面积及租售意向：</p>
+      <textarea id="coopText" placeholder="例如：太古城 冠天閣 高層 兩房 實用592呎 租24000 包差餉地租 有鎖匙"></textarea>
+      <button class="btn-primary-send" style="width:100%;margin-top:8px;" onclick="parseCoopList()">一键录入房源库</button>
+    </div>
+  </div>
+</div>
+
+<!-- 模态框 2：合规记录与术语库 -->
+<div class="modal-overlay" id="complianceModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h4>EAA 监管留痕与粤英对照</h4>
+      <button class="modal-close-btn" onclick="closeModal('complianceModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:12px;"><strong>持牌地产代理编号：</strong>E-408821 (Jojo)</p>
+      <div style="background:#F1F5F9;padding:12px;border-radius:8px;font-size:12.5px;margin-bottom:12px;">
+        <div>• 13:19:42 拦截客户「張先生」敏感词：[平啲, 落訂, 乾唔乾淨]</div>
+        <div>• 触发 EAA 操守守则第 3.4 条：议价与产权法律承诺必须转由持牌人跟进。</div>
+      </div>
+      <p><strong>三语术语规范：</strong></p>
+      <p>得房率 ⇄ 實用率 (Efficiency) | 押二付一 ⇄ 兩按一上 (2+1 Deposit) | 查册 ⇄ 土地查冊 (Land Search)</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const THREADS = [
+  {
+    id: "t1",
+    name: "林小姐",
+    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80",
+    time: "14:17",
+    meta: "预算 HK$24,000/月 (租)",
+    preview: "你好，请问太古城23500那套...",
+    tag: "",
+    isHuman: false,
+    hasDot: false,
+    messages: [
+      { role: "visitor", text: "你好，请问太古城23500那套还在吗？包不包管理费？" },
+      { role: "agent", text: "您好林小姐，海天花园这套高层单位目前在盘，包管理费及差饷，有钥匙随时可以安排看房。" }
+    ]
+  },
+  {
+    id: "t2",
+    name: "陳先生",
+    avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=120&q=80",
+    time: "14:04",
+    meta: "预算 HK$20,000/月 (租)",
+    preview: "Hi 想問下 Whampoa Garden...",
+    tag: "",
+    isHuman: false,
+    hasDot: false,
+    messages: [
+      { role: "visitor", text: "Hi 想問下 Whampoa Garden 有冇兩房鎖匙盤？實用率幾多？" },
+      { role: "agent", text: "你好陳生！黃埔花園錦桃苑現有兩房，實用面積469呎，實用率高達89%，有匙可隨時預約睇樓。" }
+    ]
+  },
+  {
+    id: "t3",
+    name: "David Miller",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80",
+    time: "13:41",
+    meta: "Budget HK$23,000/mo (Rent)",
+    preview: "Hello, I'm looking for a...",
+    tag: "",
+    isHuman: false,
+    hasDot: false,
+    messages: [
+      { role: "visitor", text: "Hello, I'm looking for a 2-bedroom flat near MTR with high efficiency." },
+      { role: "agent", text: "Hi David! Taikoo Shing fits perfectly. 580 sq.ft with 86% efficiency, 5 mins walk to MTR." }
+    ]
+  },
+  {
+    id: "t4",
+    name: "張先生",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80",
+    time: "13:19",
+    meta: "预算 HK$880万 (买)",
+    preview: "業主有冇空間平啲？仲想問...",
+    tag: "[待人工]",
+    isHuman: true,
+    hasDot: true,
+    isEaaAlert: true
+  }
+];
+
+let activeThreadId = "t4";
+
+function renderThreadList(filter = 'human') {
+  const container = document.getElementById("threadContainer");
+  container.innerHTML = "";
+
+  const list = THREADS.filter(t => {
+    if (filter === 'human') return t.isHuman;
+    if (filter === 'ai') return !t.isHuman;
+    return true;
+  });
+
+  list.forEach(t => {
+    const item = document.createElement("div");
+    item.className = `thread-item ${t.id === activeThreadId ? 'active' : ''}`;
+    item.onclick = () => selectThread(t.id);
+
+    item.innerHTML = `
+      <div class="thread-avatar">
+        <img src="${t.avatar}" alt="${t.name}" />
+      </div>
+      <div class="thread-content">
+        <div class="thread-row1">
+          <div>
+            <span class="thread-name">${t.name}</span>
+            ${t.tag ? `<span class="thread-badge-human">${t.tag}</span>` : ''}
+          </div>
+          <span class="thread-time">${t.time}</span>
+        </div>
+        <div class="thread-preview">${t.preview}</div>
+      </div>
+      ${t.hasDot ? `<div class="thread-dot"></div>` : ''}
+    `;
+    container.appendChild(item);
+  });
+}
+
+function selectThread(id) {
+  activeThreadId = id;
+  const t = THREADS.find(x => x.id === id);
+  if (!t) return;
+
+  document.getElementById("curAvatarImg").src = t.avatar;
+  document.getElementById("curNameText").textContent = t.name;
+  document.getElementById("curMetaText").textContent = t.meta;
+  document.getElementById("curTimeText").textContent = t.time;
+
+  const stream = document.getElementById("dialogueStream");
+  
+  if (t.isEaaAlert) {
+    stream.innerHTML = `
+      <div class="chat-msg-row visitor-row">
+        <div class="thread-avatar" style="width:38px;height:38px;">
+          <img src="${t.avatar}" alt="${t.name}" />
+        </div>
+        <div class="chat-bubble-visitor">
+          ${t.name}: 太古城金殿台個業主有冇空間平啲？仲想問下間屋乾唔乾淨，如果OK我聽日直接落訂簽臨約！
+        </div>
+      </div>
+
+      <div class="eaa-card">
+        <div class="eaa-card-content">
+          <div class="eaa-card-title">待人工确认 · EAA 议价与物业核实</div>
+          <ul class="eaa-card-list">
+            <li>涉及议价与物业状况核实 (EAA红线)</li>
+            <li>高风险行为：议价 / 落订签约 / 凶宅业权核查</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="chat-msg-row agent-row" id="pendingAgentRow">
+        <div class="thread-avatar" style="width:38px;height:38px;">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Jojo" />
+        </div>
+        <div class="agent-msg-box">
+          <div class="agent-draft-text">
+            你好，多謝張生查詢！由於涉及議價、落訂簽臨約及物業狀況核實，按香港 EAA 條例，AI 嚴禁代為議價或作法律承諾。Jojo 現正為您人工跟進，我會幫您盡快做土地查冊，並與您預約睇樓。
+          </div>
+          <button class="btn-confirm-send" onclick="confirmSend()">确认并发送</button>
+        </div>
+      </div>
+    `;
+  } else {
+    stream.innerHTML = t.messages.map(m => `
+      <div class="chat-msg-row ${m.role === 'visitor' ? 'visitor-row' : 'agent-row'}">
+        <div class="thread-avatar" style="width:38px;height:38px;">
+          <img src="${m.role === 'visitor' ? t.avatar : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80'}" />
+        </div>
+        <div class="${m.role === 'visitor' ? 'chat-bubble-visitor' : 'agent-draft-text'}" style="${m.role === 'agent' ? 'background:#F8FAFC;padding:12px 16px;border-radius:14px;border:1px solid #E2E8F0;' : ''}">
+          ${m.text}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderThreadList(document.querySelector('.threads-filter span.active').innerText === '全部' ? 'all' : (document.querySelector('.threads-filter span.active').innerText === '自动' ? 'ai' : 'human'));
+}
+
+function confirmSend() {
+  const row = document.getElementById("pendingAgentRow");
+  if (!row) return;
+  
+  const btn = row.querySelector(".btn-confirm-send");
+  if (btn) {
+    btn.style.background = "#10B981";
+    btn.textContent = "已发送至客户 WhatsApp";
+    btn.disabled = true;
+  }
+
+  const t = THREADS.find(x => x.id === activeThreadId);
+  if (t) {
+    t.hasDot = false;
+    renderThreadList('human');
+  }
+  showToast("合规答复已同步发送至客户 WhatsApp");
+}
+
+function sendCustomMsg() {
+  const input = document.getElementById("agentInput");
+  const val = input.value.trim();
+  if (!val) return;
+
+  const stream = document.getElementById("dialogueStream");
+  const newRow = document.createElement("div");
+  newRow.className = "chat-msg-row agent-row";
+  newRow.innerHTML = `
+    <div class="thread-avatar" style="width:38px;height:38px;">
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" alt="Jojo" />
+    </div>
+    <div class="agent-msg-box">
+      <div class="agent-draft-text" style="background:#F8FAFC;padding:12px 16px;border-radius:14px;border:1px solid #E2E8F0;">
+        ${val}
+      </div>
+    </div>
+  `;
+  stream.appendChild(newRow);
+  input.value = "";
+  stream.scrollTop = stream.scrollHeight;
+  showToast("消息已发送");
+}
+
+function filterThread(type, el) {
+  document.querySelectorAll(".threads-filter span").forEach(s => s.classList.remove("active"));
+  el.classList.add("active");
+  renderThreadList(type);
+}
+
+function toggleStock() {
+  const pill = document.getElementById("stockSwitch");
+  pill.classList.toggle("active");
+  showToast(pill.classList.contains("active") ? "当前筛选：在盘房源" : "当前筛选：全部历史房源");
+}
+
+function sendPropToChat(name) {
+  const stream = document.getElementById("dialogueStream");
+  const card = document.createElement("div");
+  card.className = "chat-msg-row agent-row";
+  card.innerHTML = `
+    <div class="thread-avatar" style="width:38px;height:38px;">
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" />
+    </div>
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;padding:12px 16px;border-radius:12px;font-size:13.5px;">
+      <strong>已推送在盘物业：${name}</strong><br/>
+      详细资料、VR睇楼连结与查册记录已生成合规凭单发送至客户手机。
+    </div>
+  `;
+  stream.appendChild(card);
+  stream.scrollTop = stream.scrollHeight;
+  showToast(`已向客户发送「${name}」详情`);
+}
+
+function sendEstateToChat() {
+  const stream = document.getElementById("dialogueStream");
+  const card = document.createElement("div");
+  card.className = "chat-msg-row agent-row";
+  card.innerHTML = `
+    <div class="thread-avatar" style="width:38px;height:38px;">
+      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" />
+    </div>
+    <div style="background:#F8FAFC;border:1px solid #CBD5E1;padding:12px 16px;border-radius:12px;font-size:13.5px;">
+      <strong>已推送「太古城」五维生活画像：</strong><br/>
+      • 交通通勤 4.8 (太古站步行5分钟)<br/>
+      • 采购餐饮 5.0 (APITA / 诚品)<br/>
+      • 综合评分 4.8
+    </div>
+  `;
+  stream.appendChild(card);
+  stream.scrollTop = stream.scrollHeight;
+  showToast("周边五维画像已发送给客户");
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function parseCoopList() {
+  const val = document.getElementById("coopText").value;
+  if (!val) return alert("请先粘贴文本");
+  closeModal('coopModal');
+  showToast("已成功提取房源并入库至「在盘」");
+  document.getElementById("coopText").value = "";
+}
+
+function openVisitorWindow() {
+  showToast("访客端链接已复制到剪贴板 (可直接发给客户在手机打开)");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._timer);
+  window._timer = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+
+renderThreadList('human');
+</script>
+</body>
+</html>
