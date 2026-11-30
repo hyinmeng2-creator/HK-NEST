@@ -1,0 +1,264 @@
+// 渲染层：只读 state 生成 DOM，不直接修改数据。
+import { getState, isClosedStatus, getReviewQueue, listProperties, findEstateProfile } from "../store/store.js";
+import { escapeHtml, formatTime, formatPrice } from "./escape.js";
+import { languageLabel } from "../services/language.js";
+
+const $ = (id) => document.getElementById(id);
+
+const STATUS_LABEL = { active: "在盘", reserved: "已预订", sold: "已售出", archived: "已归档" };
+
+// 纯色首字母头像：不依赖外链图片，避免裂图；配色按姓名哈希取色。
+const AVATAR_COLORS = [
+  ["#1E3D34", "#E9F0EC"],
+  ["#B08544", "#F7EDDC"],
+  ["#3D5A6C", "#E8EFF3"],
+  ["#6C4A5A", "#F3E9ED"],
+  ["#4A6A45", "#ECF2E9"]
+];
+
+function avatarColor(name) {
+  let h = 0;
+  for (const c of String(name || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+
+function avatarHtml(name, sizeClass = "thread-avatar") {
+  const initial = escapeHtml((name || "?").trim().charAt(0).toUpperCase());
+  const [bg, fg] = avatarColor(name);
+  return `<div class="${sizeClass} avatar-initials" style="background:${bg};color:${fg}">${initial}</div>`;
+}
+
+export function renderAll() {
+  renderThreadList();
+  renderDialogue();
+  renderProperties();
+  renderEstate();
+  renderAudit();
+  renderReviewQueue();
+}
+
+function currentThread() {
+  const { threads, activeThreadId } = getState();
+  return threads.find(t => t.id === activeThreadId) || threads[0];
+}
+
+// ---------- 左侧会话列表 ----------
+
+export function renderThreadList() {
+  const { threads, filters, activeThreadId } = getState();
+  const list = threads.filter(t => {
+    if (filters.thread === "human") return t.status === "pendingHuman";
+    if (filters.thread === "ai") return t.status !== "pendingHuman";
+    return true;
+  });
+
+  $("threadContainer").innerHTML = list.map(t => {
+    const last = t.messages[t.messages.length - 1];
+    const preview = last ? last.text : "";
+    const tag = t.status === "pendingHuman" ? '<span class="thread-badge-human">[待人工]</span>' : "";
+    const dot = t.status === "pendingHuman" ? '<div class="thread-dot"></div>' : "";
+    return `
+      <div class="thread-item ${t.id === activeThreadId ? "active" : ""}" data-id="${t.id}" role="button" tabindex="0" aria-label="会话 ${escapeHtml(t.customerName)}">
+        ${avatarHtml(t.customerName)}
+        <div class="thread-content">
+          <div class="thread-row1">
+            <div><span class="thread-name">${escapeHtml(t.customerName)}</span>${tag}</div>
+            <span class="thread-time">${formatTime(last?.timestamp)}</span>
+          </div>
+          <div class="thread-preview">${escapeHtml(preview)}</div>
+        </div>
+        ${dot}
+      </div>`;
+  }).join("");
+}
+
+// ---------- 中间对话流 ----------
+
+function propertyCardHtml(p) {
+  if (!p) return "房源资料缺失";
+  const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待补";
+  const elevator = p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : "";
+  return `${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}<br/>` +
+    `${escapeHtml(p.roomType)} · ${formatPrice(p)} · ${area}${elevator}`;
+}
+
+function deliveryTag(m) {
+  if (m.delivery === "failed") return '<div class="msg-badge fail">发送失败</div>';
+  if (m.channel) return `<div class="msg-badge">已发至 ${escapeHtml(m.channel)}</div>`;
+  return "";
+}
+
+function agentBubbleHtml(m) {
+  const lines = [`<div>${escapeHtml(m.text)}</div>`];
+  if (m.translatedText && m.translatedText !== m.text) {
+    const note = m.translationFallback ? "（词库兜底，含待翻译片段）" : `已译为 ${languageLabel(m.targetLang)}`;
+    lines.push(`<div class="msg-translation">${escapeHtml(note)}：${escapeHtml(m.translatedText)}</div>`);
+  }
+  const badge = m.autoSent ? `<div class="msg-badge ai">AI 自动 · 待复盘</div>` : "";
+  return `<div class="agent-bubble">${lines.join("")}${badge}${deliveryTag(m)}</div>`;
+}
+
+function messageBubble(t, m) {
+  if (m.card?.type === "property") {
+    const p = getState().properties.find(x => x.id === m.card.propertyId);
+    return `
+      <div class="chat-msg-row agent-row">
+        ${avatarHtml("Jojo", "thread-avatar sm")}
+        <div class="msg-card"><strong>已推送在盘物业</strong><br/>${propertyCardHtml(p)}${deliveryTag(m)}</div>
+      </div>`;
+  }
+  if (m.card?.type === "estate") {
+    const profile = findEstateProfile(m.card.estate);
+    const detail = profile ? `综合 ${profile.overall} · 交通 ${profile.metrics.transport.score} · 采购 ${profile.metrics.shopping.score}` : "";
+    return `
+      <div class="chat-msg-row agent-row">
+        ${avatarHtml("Jojo", "thread-avatar sm")}
+        <div class="msg-card"><strong>已推送「${escapeHtml(m.card.estate)}」周边画像</strong><br/>${escapeHtml(detail)}${deliveryTag(m)}</div>
+      </div>`;
+  }
+  const isVisitor = m.role === "visitor";
+  return `
+    <div class="chat-msg-row ${isVisitor ? "visitor-row" : "agent-row"}">
+      ${avatarHtml(isVisitor ? t.customerName : "Jojo", "thread-avatar sm")}
+      ${isVisitor
+        ? `<div class="chat-bubble-visitor">${escapeHtml(m.text)}</div>`
+        : agentBubbleHtml(m)}
+    </div>`;
+}
+
+export function renderDialogue() {
+  const t = currentThread();
+  if (!t) return;
+
+  $("curAvatar").innerHTML = avatarHtml(t.customerName, "cur-avatar");
+  $("curNameText").textContent = t.customerName;
+  $("curMetaText").textContent = `${t.budget} · ${languageLabel(t.language)}`;
+  const last = t.messages[t.messages.length - 1];
+  $("curTimeText").textContent = formatTime(last?.timestamp);
+
+  const stream = $("dialogueStream");
+  let html = t.messages.map(m => messageBubble(t, m)).join("");
+
+  if (t.draft && !t.draft.sent) {
+    const reasons = (t.draft.compliance?.reasons || []).map(r => `<li>${escapeHtml(r)}</li>`).join("");
+    html += `
+      <div class="eaa-card">
+        <div class="eaa-card-content">
+          <div class="eaa-card-title">待人工确认 · EAA 议价与物业核实</div>
+          <ul class="eaa-card-list">
+            <li>涉及议价与物业状况核实 (EAA红线)</li>
+            <li>高风险行为：议价 / 落订签约 / 凶宅业权核查</li>
+            ${reasons}
+          </ul>
+        </div>
+      </div>
+      <div class="chat-msg-row agent-row" id="pendingAgentRow">
+        ${avatarHtml("Jojo", "thread-avatar sm")}
+        <div class="agent-msg-box">
+          <div class="agent-draft-text">${escapeHtml(t.draft.text)}</div>
+          <button class="btn-confirm-send" data-action="confirm-send">确认并发送</button>
+        </div>
+      </div>`;
+  }
+
+  stream.innerHTML = html;
+  stream.scrollTop = stream.scrollHeight;
+}
+
+// ---------- 右侧房源 ----------
+
+export function renderProperties() {
+  const { filters } = getState();
+  const list = listProperties();
+
+  document.querySelectorAll("[data-stock-tab]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.stockTab === filters.stock);
+  });
+
+  $("propertyList").innerHTML = list.map(p => {
+    const closed = isClosedStatus(p.status);
+    const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待补";
+    const elevator = p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : "";
+    const action = closed
+      ? `<span class="prop-status-closed">${escapeHtml(STATUS_LABEL[p.status] || p.status)}</span>`
+      : `<button class="prop-link-send" data-action="send-property" data-pid="${p.id}" aria-label="推送房源 ${escapeHtml(p.building)}">在盘 | 发送</button>`;
+    return `
+      <div class="prop-item ${closed ? "prop-closed" : ""}">
+        <div class="prop-title">${escapeHtml(p.district)} · ${escapeHtml(p.building)}</div>
+        <div class="prop-price">${formatPrice(p)} <span class="prop-badge">${escapeHtml(STATUS_LABEL[p.status] || p.status)}</span></div>
+        <div class="prop-desc-line">
+          <span>${escapeHtml(p.unit)} · ${escapeHtml(p.roomType)} · ${area}${elevator}</span>
+          ${action}
+        </div>
+      </div>`;
+  }).join("") || '<div class="prop-empty">暂无该状态房源</div>';
+}
+
+// ---------- 右侧区域画像 ----------
+
+export function renderEstate() {
+  const t = currentThread();
+  const { properties, estates } = getState();
+  let district = estates[0]?.district || "";
+  if (t?.linkedPropertyIds.length) {
+    const linked = properties.find(p => p.id === t.linkedPropertyIds[0]);
+    if (linked) district = linked.district;
+  }
+  const profile = findEstateProfile(district);
+  if (!profile) { $("estateProfile").innerHTML = ""; return; }
+
+  const metric = (key, label) => {
+    const m = profile.metrics[key] || { score: 0, detail: "资料待补" };
+    return `
+      <div class="metric-item">
+        <div class="metric-row-text">
+          <div class="metric-label-val">${label} <span>${m.score}</span></div>
+          <div class="metric-detail">${escapeHtml(m.detail)}</div>
+        </div>
+        <div class="metric-bar-bg" style="width:${m.score * 20}%"></div>
+      </div>`;
+  };
+
+  const draftTag = profile.draft ? '<span class="draft-tag">简版初稿 · 待校正</span>' : "";
+  $("estateProfile").innerHTML = `
+    <div class="estate-sub-title">${escapeHtml(profile.shortLabel || profile.district)} · 综合 ${profile.overall} ${draftTag}</div>
+    <div class="metric-group">
+      ${metric("transport", "交通通勤")}
+      ${metric("education", "教育校网")}
+      ${metric("shopping", "采购餐饮")}
+      ${metric("leisure", "康体休闲")}
+      ${metric("living", "居住氛围")}
+    </div>`;
+  $("estateProfile").dataset.estate = profile.district;
+}
+
+// ---------- 合规记录与复盘队列 ----------
+
+export function renderAudit() {
+  const { auditLog } = getState();
+  const box = $("auditList");
+  if (!box) return;
+  box.innerHTML = auditLog.length
+    ? auditLog.map(a => `
+      <div>• ${formatTime(a.at)} [${escapeHtml(a.actor)}] ${escapeHtml(a.action)} · ${escapeHtml(a.note)}${a.targetId ? " · " + escapeHtml(a.targetId) : ""}</div>`).join("")
+    : '<div>暂无合规记录</div>';
+}
+
+export function renderReviewQueue() {
+  const box = $("reviewQueue");
+  if (!box) return;
+  const queue = getReviewQueue();
+  if (!queue.length) {
+    box.innerHTML = '<div class="prop-empty">暂无待复盘的自动回复</div>';
+    return;
+  }
+  box.innerHTML = queue.map(q => `
+    <div class="review-item">
+      <div class="review-meta">${escapeHtml(q.threadName)} · ${q.message.source === "ai" ? "AI 自动回复" : "翻译兜底待复核"}</div>
+      <div class="review-text">${escapeHtml(q.message.text)}</div>
+      <div class="review-actions">
+        <button data-action="review-ok" data-thread="${q.threadId}" data-msg="${q.message.id}">无误</button>
+        <button data-action="review-flag" data-thread="${q.threadId}" data-msg="${q.message.id}">标记有误</button>
+      </div>
+    </div>`).join("");
+}

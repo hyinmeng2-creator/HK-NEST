@@ -1,0 +1,4 @@
+﻿property_id,estate,block,price,price_type,saleable_area,efficiency,keys,status,source,note
+p1,太古城,海天花园,23500,rent,580,86,true,active,seed,有匙随时看
+p2,黄埔花园,锦桃苑,19800,rent,469,89,true,active,seed,有匙可看
+p5,太古城,金殿台,8800000,sale,720,84,true,active,seed,对应买盘咨询

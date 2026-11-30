@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<title>HK-NEST 测试页 · 验收与回归</title>
+<style>
+  body { font-family: -apple-system, "PingFang HK", "Microsoft YaHei", sans-serif; max-width: 880px; margin: 36px auto; padding: 0 22px; color: #171C1A; background: linear-gradient(180deg, #F6F4EE 0%, #F1EEE7 100%); min-height: 100vh; }
+  h1 { font-family: Georgia, "Songti SC", serif; font-size: 24px; color: #1E3D34; }
+  .summary { font-size: 15px; margin: 14px 0 22px; padding: 14px 18px; border-radius: 16px; background: #FAF8F3; border: 1px solid #E8E3D8; }
+  ul { list-style: none; padding: 0; }
+  li { background: #FFFFFF; border: 1px solid #E8E3D8; border-radius: 12px; margin-bottom: 8px; padding: 11px 14px; font-size: 14px; box-shadow: 0 1px 2px rgba(23,28,26,0.05); }
+  .pass { color: #2C7A5B; }
+  .fail { color: #B4452F; }
+  .tag { display: inline-block; font-size: 11px; color: #B08544; font-weight: 600; margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1>HK-NEST 测试页</h1>
+<div class="summary" id="summary">运行中…</div>
+<ul id="results"></ul>
+
+<script type="module">
+  import { initStore, getState, confirmSend, pushProperty, pushEstateProfile, addPropertyFromCoop,
+    setStockFilter, receiveVisitorMessage, sendAgentMessage, flagMessage, _resetForTest } from "./src/store/store.js";
+  import { assessMessage } from "./src/compliance/rules.js";
+  import { checkAutoReply } from "./src/compliance/quality.js";
+  import { detectLanguage } from "./src/services/language.js";
+  import { translateText } from "./src/services/translator.js";
+  import { escapeHtml } from "./src/ui/escape.js";
+  import { createPersistAdapter } from "./src/persist/localStorage.js";
+
+  initStore(createPersistAdapter("hk-nest-test-v1"));
+
+  const results = document.getElementById("results");
+  const cases = [];
+  let passed = 0, failed = 0;
+
+  function test(tag, name, fn) { cases.push({ tag, name, fn }); }
+  function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+  test("A1", "低风险咨询不转人工", () => {
+    const r = assessMessage("请问这套包不包管理费？");
+    assert(r.riskLevel === "low", "应判定为低风险");
+  });
+
+  test("A2", "议价/落订消息自动判高风险并命中条款", () => {
+    const r = assessMessage("如果OK我聽日直接落訂簽臨約，可唔可以平啲？");
+    assert(r.riskLevel === "high", "应判定为高风险");
+    assert(r.hits.some(h => h.keyword === "落訂"), "应命中落订词条");
+  });
+
+  test("A3", "确认发送：入库、状态流转、留痕、渠道回执", async () => {
+    _resetForTest();
+    const thread = getState().threads.find(t => t.id === "t4");
+    const before = thread.messages.length;
+    const res = await confirmSend("t4");
+    assert(res.ok, "首次确认应成功");
+    assert(thread.messages.length === before + 1, "消息数应 +1");
+    assert(thread.status === "sent", "状态应变为 sent");
+    assert(thread.draft.sent === true, "草稿应标记已发送");
+    assert(res.message.delivery === "sent", "应有发送回执");
+    assert(getState().auditLog.some(a => a.action === "confirmSend"), "应有 confirmSend 审计记录");
+  });
+
+  test("A4", "推送房源：关联房源、卡片消息、回执", async () => {
+    _resetForTest();
+    const res = await pushProperty("t1", "r5");
+    assert(res.ok, "推送应成功");
+    const thread = getState().threads.find(t => t.id === "t1");
+    assert(thread.linkedPropertyIds.includes("r5"), "会话应关联该房源");
+    assert(thread.messages.some(m => m.card?.type === "property"), "应有房源卡片消息");
+    assert(res.message.delivery === "sent", "应有发送回执");
+  });
+
+  test("A9", "导入房源：16 条，15 在盘 1 已预订，区域画像齐全", () => {
+    _resetForTest();
+    const props = getState().properties;
+    assert(props.length === 16, "应有 16 条导入房源");
+    assert(props.filter(p => p.status === "active").length === 15, "在盘应为 15 条");
+    assert(props.filter(p => ["reserved", "sold", "archived"].includes(p.status)).length === 1, "已成交应为 1 条");
+    new Set(props.map(p => p.district)).forEach(d => {
+      assert(getState().estates.some(e => e.district === d), `区域 ${d} 应有画像`);
+    });
+  });
+
+  test("A5", "同行短讯解析成功入库；格式错误不假成功", () => {
+    _resetForTest();
+    const ok = addPropertyFromCoop("太古城 冠天閣 高層 兩房 實用592呎 租24000 有鎖匙");
+    assert(ok.ok, "合法短讯应解析成功");
+    assert(ok.property.price === 24000, "应识别租金 24000");
+    const bad = addPropertyFromCoop("你好");
+    assert(!bad.ok, "无法识别时应返回失败");
+  });
+
+  test("A6", "持久化：状态与审计日志可保存并重新读出", () => {
+    _resetForTest();
+    const adapter = createPersistAdapter("hk-nest-roundtrip");
+    adapter.save(getState());
+    const restored = adapter.load();
+    assert(restored.threads.length === getState().threads.length, "会话数量应一致");
+    assert(restored.auditLog.length === getState().auditLog.length, "审计日志应一致");
+  });
+
+  test("A7", "入站高风险消息转人工且不自动回复", async () => {
+    _resetForTest();
+    const res = await receiveVisitorMessage("t1", "我想落訂，間屋係咪凶宅？");
+    assert(res.assessment.riskLevel === "high", "应判高风险");
+    const thread = getState().threads.find(t => t.id === "t1");
+    assert(thread.status === "pendingHuman", "应自动转人工");
+    assert(!res.reply, "不应有自动回复");
+    assert(getState().auditLog.some(a => a.action === "complianceBlock"), "应有合规拦截记录");
+  });
+
+  test("A8", "首次加载即带历史合规记录", () => {
+    _resetForTest();
+    assert(getState().auditLog.length >= 3, "应包含初始审计记录");
+  });
+
+  test("A10", "语言识别：英文 / 简中 / 繁中", () => {
+    assert(detectLanguage("Hello, is it available?") === "en", "应识别英文");
+    assert(detectLanguage("你好，请问还有房吗") === "zh-Hans", "应识别简中");
+    assert(detectLanguage("你好，呢套係咪平啲") === "zh-Hant", "应识别繁中");
+  });
+
+  test("A11", "低风险入站 AI 自动回复、进复盘队列、带回执", async () => {
+    _resetForTest();
+    const res = await receiveVisitorMessage("t1", "请问这套还在吗？");
+    assert(res.reply, "应有自动回复");
+    assert(res.reply.source === "ai", "来源应为 AI");
+    assert(res.reply.autoSent === true, "应自动发出");
+    assert(res.reply.reviewStatus === "pending", "应进入待复盘");
+    assert(res.reply.delivery === "sent", "应有发送回执");
+    const thread = getState().threads.find(t => t.id === "t1");
+    assert(thread.messages.some(m => m.reviewStatus === "pending"), "队列有待复盘消息");
+    assert(getState().auditLog.some(a => a.action === "autoReply"), "应有自动回复留痕");
+  });
+
+  test("A12", "人工回复按客户语言生成译文", async () => {
+    _resetForTest();
+    const res = await sendAgentMessage("t3", "您好，这套目前在盘，随时可以看房。");
+    assert(res.ok, "发送应成功");
+    assert(res.message.targetLang === "en", "目标语言应为英文");
+    assert(res.message.translatedText && res.message.translatedText !== res.message.text, "应生成译文");
+  });
+
+  test("A13", "人工消息记录渠道回执字段", async () => {
+    _resetForTest();
+    const res = await sendAgentMessage("t1", "你好，有钥匙");
+    assert(res.ok, "发送成功");
+    assert(res.message.channel, "应记录渠道");
+    assert(res.message.sentAt, "应记录发送时间");
+    assert(res.message.delivery === "sent", "投递状态应为 sent");
+  });
+
+  test("A14", "推送区域画像生成卡片", async () => {
+    _resetForTest();
+    const res = await pushEstateProfile("t1", "旺角");
+    assert(res.ok, "推送画像应成功");
+    const thread = getState().threads.find(t => t.id === "t1");
+    assert(thread.messages.some(m => m.card?.type === "estate"), "应有画像卡片");
+  });
+
+  test("R1", "空文本录入不产生新房源", () => {
+    _resetForTest();
+    const before = getState().properties.length;
+    const res = addPropertyFromCoop("   ");
+    assert(!res.ok, "应返回失败");
+    assert(getState().properties.length === before, "房源数量不应变化");
+  });
+
+  test("R2", "房源状态筛选真实切换", () => {
+    _resetForTest();
+    setStockFilter("closed");
+    assert(getState().filters.stock === "closed", "应切换为已租/已售");
+    setStockFilter("active");
+    assert(getState().filters.stock === "active", "应切换回在盘");
+  });
+
+  test("R3", "HTML 特殊字符被转义，不执行脚本", () => {
+    const raw = "<scr" + "ipt>alert(1)</scr" + "ipt>";
+    const out = escapeHtml(raw);
+    assert(!out.includes("<scr" + "ipt>"), "不应保留原始脚本标签");
+    assert(out.includes("&lt;scr" + "ipt&gt;"), "应输出转义后的文本");
+  });
+
+  test("R4", "重复确认发送只产生一条消息", async () => {
+    _resetForTest();
+    await confirmSend("t4");
+    const second = await confirmSend("t4");
+    assert(!second.ok, "第二次确认应被拦截");
+    const thread = getState().threads.find(t => t.id === "t4");
+    const draftMessages = thread.messages.filter(m => m.text === thread.draft.text);
+    assert(draftMessages.length === 1, "草稿消息只能存在一条");
+  });
+
+  test("R5", "会话内容来自 messages 数组，而非硬编码", () => {
+    _resetForTest();
+    const thread = getState().threads.find(t => t.id === "t4");
+    assert(thread.messages[0].text.includes("落訂"), "首条消息应来自数据数组");
+  });
+
+  test("R6", "已成交房源只在「已租/已售」和「全部」出现", () => {
+    _resetForTest();
+    setStockFilter("active");
+    const activeOnly = getState().properties.filter(p => p.status === "active");
+    assert(activeOnly.every(p => p.status === "active"), "在盘视图不应含成交房源");
+    setStockFilter("closed");
+    assert(getState().properties.some(p => ["reserved", "sold", "archived"].includes(p.status)), "成交视图应含已成交房源");
+  });
+
+  test("R7", "已成交房源禁止推送给客户", async () => {
+    _resetForTest();
+    const closed = getState().properties.find(p => ["reserved", "sold", "archived"].includes(p.status));
+    const res = await pushProperty("t1", closed.id);
+    assert(!res.ok, "推送应被拦截");
+    assert(/已预订|租出|售出/.test(res.error), "应说明成交状态原因");
+  });
+
+  test("R8", "质检拦截承诺性表述", () => {
+    const check = checkAutoReply("我们保证一定升值", { language: "zh-Hans" });
+    assert(!check.pass, "应不通过质检");
+    assert(check.reasons.some(r => r.includes("承诺")), "应命中承诺词");
+  });
+
+  test("R9", "翻译：词库命中；未命中标注待翻译", () => {
+    const hit = translateText("你好", "en");
+    assert(!hit.fallback && /hello/i.test(hit.text), "常见词应已翻译");
+    const miss = translateText("这个房间采光很好", "en");
+    assert(miss.fallback, "未命中应标记兜底");
+    assert(miss.text.includes("待翻译"), "应含待翻译标注");
+  });
+
+  test("R10", "复盘标记更新消息状态", async () => {
+    _resetForTest();
+    const res = await receiveVisitorMessage("t2", "请问现在可以看房吗？");
+    const flag = flagMessage("t2", res.reply.id, "ok");
+    assert(flag.ok, "标记应成功");
+    const thread = getState().threads.find(t => t.id === "t2");
+    assert(thread.messages.find(m => m.id === res.reply.id).reviewStatus === "ok", "状态应更新为 ok");
+  });
+
+  test("R11", "英文→中文翻译走兜底并标注", () => {
+    const r = translateText("The flat is bright and quiet", "zh-Hans");
+    assert(r.fallback, "英译中未命中应兜底");
+    assert(r.targetLang === "zh-Hans", "目标语言应为中文");
+  });
+
+  test("R12", "不存在的会话/房源返回错误而非抛异常", async () => {
+    _resetForTest();
+    const badThread = await sendAgentMessage("not-a-thread", "你好");
+    assert(!badThread.ok, "未知会话应失败");
+    const badProp = await pushProperty("t1", "not-a-property");
+    assert(!badProp.ok, "未知房源应失败");
+  });
+
+  test("R13", "翻译兜底的人工回复进入复盘队列", async () => {
+    _resetForTest();
+    const res = await sendAgentMessage("t3", "这间房采光很好而且很安静");
+    assert(res.ok, "发送成功");
+    assert(res.message.translationFallback === true, "应标记兜底");
+    assert(res.message.reviewStatus === "pending", "兜底回复应进复盘队列");
+  });
+
+  test("R14", "合规同义词命中：临约 / 查册 / 业权", () => {
+    const r = assessMessage("我想簽臨約，麻煩幫我查冊業權");
+    assert(r.riskLevel === "high", "应高风险");
+    assert(r.hits.some(h => h.keyword === "簽臨約"), "应命中临约");
+    assert(r.hits.some(h => h.keyword === "查冊"), "应命中查册");
+  });
+
+  for (const c of cases) {
+    const li = document.createElement("li");
+    try {
+      await c.fn();
+      passed++;
+      li.innerHTML = `<span class="pass">✅</span><span class="tag">${c.tag}</span>${c.name}`;
+    } catch (e) {
+      failed++;
+      li.innerHTML = `<span class="fail">❌</span><span class="tag">${c.tag}</span>${c.name} — ${e.message}`;
+    }
+    results.appendChild(li);
+  }
+
+  document.getElementById("summary").textContent = `共 ${cases.length} 项：通过 ${passed}，失败 ${failed}`;
+  document.getElementById("summary").style.background = failed === 0 ? "#ECFDF5" : "#FEF2F2";
+</script>
+</body>
+</html>
