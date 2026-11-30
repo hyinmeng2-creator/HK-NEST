@@ -351,13 +351,22 @@ export async function pushEstateProfile(threadId, districtName) {
   const profile = findEstateProfile(districtName);
   if (!profile) return { ok: false, error: "区域画像不存在" };
 
+  const amenitySummary = (profile.amenities || []).map(a => ({
+    key: a.key,
+    label: a.label,
+    items: (a.items || []).slice(0, 3)
+  }));
+  // 地图外链为演示占位：按区域名跳转 OpenStreetMap 检索；真实坐标 / 步行路线留待 POI 适配器接入
+  const mapLink = profile.mapLink ||
+    `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${profile.shortLabel || profile.district}, Hong Kong`)}`;
+
   const message = {
     id: nextId("m"),
     role: "agent",
-    text: `已推送「${districtName}」周边画像`,
+    text: `已推送「${districtName}」周边画像与生活配套`,
     timestamp: new Date().toISOString(),
     source: "human",
-    card: { type: "estate", estate: districtName },
+    card: { type: "estate", estate: districtName, amenitySummary, mapLink },
     reviewStatus: "none"
   };
   thread.messages.push(message);

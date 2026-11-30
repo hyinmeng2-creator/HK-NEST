@@ -347,6 +347,26 @@
     assert(r.segments.some(s => s.status === "unresolved"), "分段应有 unresolved 状态");
   });
 
+  test("R24", "推送画像附带分类生活配套摘要", async () => {
+    const res = await pushEstateProfile("t1", "旺角");
+    assert(res.ok, "推送成功");
+    const groups = res.message.card.amenitySummary;
+    assert(Array.isArray(groups) && groups.length >= 5, "应含多个配套分类");
+    assert(groups.some(g => g.label.includes("地铁")), "应含地铁交通");
+    assert(groups.some(g => g.label.includes("商场")), "应含商场 / 街市");
+    assert(groups.some(g => g.label.includes("餐饮")), "应含餐饮");
+    assert(res.message.card.mapLink, "应附地图外链占位");
+  });
+
+  test("R25", "区域画像覆盖六类生活配套", () => {
+    const { estates } = getState();
+    const need = ["transport", "education", "shopping", "leisure", "dining", "medical"];
+    for (const p of estates) {
+      const keys = (p.amenities || []).map(a => a.key);
+      need.forEach(k => assert(keys.includes(k), `${p.district} 缺配套分类 ${k}`));
+    }
+  });
+
   for (const c of cases) {
     const li = document.createElement("li");
     try {

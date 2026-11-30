@@ -18,7 +18,9 @@ Branch state: pure front-end, no server; `USE_REAL_ADAPTERS = false` (all extern
 | v0.10 | 2026-11-2x | Two-role clarity and guide | Workbench labelled "代理工作台（客服端）", client page labelled "客户端 · 客户语言"; in-app guide modal auto-opens on first visit, explaining roles, a 6-step walkthrough and the mock boundary. | Guide modal rendered and checked; README updated to describe the two-end split. |
 | v0.11 | 2026-12-01 | Property search | Listing search by keyword, district, rent range and flat type, routed through `PropertyPort.search`; result count shown; one-click reset. Adapter criteria documented for future real listing API. | R18–R21 search tests; browser check of district/type options and result count. |
 | v0.12 | 2026-12-02 | Translation craft layer | Domain termbase (TB) with categories, approved phrase memory, segment status tags (term / phrase / unresolved) and MQM-lite translation QA; workbench shows matched term chips and unresolved issues; translation design note added. | R22–R23 translation tests; 37 cases all green. |
-| MVP-1 | 2026-12-02 | Submission build | Final clean package; 37 acceptance + regression tests all green; README, deployment guide, reflection report, version log, translation design note and GenAI interaction log bundled. | `tests.html` 37/37 passed; independent static-server smoke run. |
+| v0.13 | 2026-12-02 | Area amenities and map placeholder | Each area profile carries six amenity groups (MTR, schools/school net, markets/malls, fitness/leisure, dining, medical); pushed profile card and client page render the amenity summary; an external OpenStreetMap search link is attached as a map placeholder. POI names and distances remain draft pending real POI/map adapter. | R24–R25 amenity tests; 39 cases all green. |
+| v0.14 | 2026-12-02 | Distinct visual themes | Rebuilt the four palettes into clearly separated styles: classic deep-green/brass, luxury navy/gold, vibrant coral/teal, bright sky-blue/white; visitor stream and button shadows now read theme variables; legacy saved theme ids migrate to the new ids. | Four themes screenshot-checked in headless browser; 39 cases still green. |
+| MVP-1 | 2026-12-02 | Submission build | Final clean package; 39 acceptance + regression tests all green; README, deployment guide, reflection report, version log, translation design note and GenAI interaction log bundled. | `tests.html` 39/39 passed; independent static-server smoke run. |
 
 ## Test count history
 
@@ -29,6 +31,7 @@ Branch state: pure front-end, no server; `USE_REAL_ADAPTERS = false` (all extern
 | After accessibility and audit fixes | 28 |
 | After search filters | 35 |
 | After translation termbase / QA layer | 37 |
+| After amenity groups and map placeholder | 39 |
 
 ## Known carried-over gaps (not fixed in MVP-1)
 
@@ -36,3 +39,4 @@ Branch state: pure front-end, no server; `USE_REAL_ADAPTERS = false` (all extern
 - Listing photos and videos were not extracted from the source sheets.
 - Workbench UI copy is Chinese only; UI language switching is a future item.
 - No backend database, login permission or real-time channel connection.
+- Amenity POI names, school-net numbers and distances are draft; map is an external search placeholder, not a coordinate-level embedded map. Real POI/map API is reserved for the next adapter.

@@ -116,7 +116,7 @@ function bindEvents() {
   $("sendEstateBtn").addEventListener("click", async () => {
     const estate = $("estateProfile").dataset.estate;
     const res = await pushEstateProfile(getState().activeThreadId, estate);
-    showToast(res.ok ? "周边五维画像已发送给客户" : res.error);
+    showToast(res.ok ? "周边画像与生活配套已发送给客户" : res.error);
   });
 
   // 底部输入框（发送期间禁用，防止重复提交）

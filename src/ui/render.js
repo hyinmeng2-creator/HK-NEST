@@ -10,10 +10,10 @@ const STATUS_LABEL = { active: "在盘", reserved: "已预订", sold: "已售出
 // 纯色首字母头像：不依赖外链图片，避免裂图；配色按姓名哈希取色。
 const AVATAR_COLORS = [
   ["#1E3D34", "#E9F0EC"],
-  ["#B08544", "#F7EDDC"],
-  ["#3D5A6C", "#E8EFF3"],
-  ["#6C4A5A", "#F3E9ED"],
-  ["#4A6A45", "#ECF2E9"]
+  ["#16324F", "#E6ECF5"],
+  ["#E8553A", "#FFE9E2"],
+  ["#2E86C1", "#EAF4FB"],
+  ["#1FA98E", "#DDF2EC"]
 ];
 
 function avatarColor(name) {
@@ -77,6 +77,15 @@ export function renderThreadList() {
 
 // ---------- 中间对话流 ----------
 
+function amenityGroupsHtml(groups) {
+  if (!Array.isArray(groups) || !groups.length) return "";
+  return groups.map(g => `
+    <div class="amenity-group">
+      <div class="amenity-label">${escapeHtml(g.label)}</div>
+      <div class="amenity-items">${(g.items || []).map(i => `<span class="amenity-item">${escapeHtml(i)}</span>`).join("")}</div>
+    </div>`).join("");
+}
+
 function propertyCardHtml(p) {
   if (!p) return "房源资料缺失";
   const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待补";
@@ -122,10 +131,13 @@ function messageBubble(t, m) {
   if (m.card?.type === "estate") {
     const profile = findEstateProfile(m.card.estate);
     const detail = profile ? `综合 ${profile.overall} · 交通 ${profile.metrics.transport.score} · 采购 ${profile.metrics.shopping.score}` : "";
+    const groups = m.card.amenitySummary || (profile?.amenities || []);
+    const mapLink = m.card.mapLink || (profile ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${profile.shortLabel || profile.district}, Hong Kong`)}` : "");
+    const mapHtml = mapLink ? `<a class="amenity-map" href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer">查看地图位置（外链占位）↗</a>` : "";
     return `
       <div class="chat-msg-row agent-row">
         ${avatarHtml("Jojo", "thread-avatar sm")}
-        <div class="msg-card"><strong>已推送「${escapeHtml(m.card.estate)}」周边画像</strong><br/>${escapeHtml(detail)}${deliveryTag(m)}</div>
+        <div class="msg-card"><strong>已推送「${escapeHtml(m.card.estate)}」周边画像与生活配套</strong><br/>${escapeHtml(detail)}<div class="amenity-group-list">${amenityGroupsHtml(groups)}</div>${mapHtml}${deliveryTag(m)}</div>
       </div>`;
   }
   const isVisitor = m.role === "visitor";
@@ -253,7 +265,9 @@ export function renderEstate() {
       ${metric("shopping", "采购餐饮")}
       ${metric("leisure", "康体休闲")}
       ${metric("living", "居住氛围")}
-    </div>`;
+    </div>
+    <div class="amenity-group-list">${amenityGroupsHtml(profile.amenities)}</div>
+    <a class="amenity-map" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(`${profile.shortLabel || profile.district}, Hong Kong`)}" target="_blank" rel="noopener noreferrer">查看地图位置（外链占位 · 待接真实地图 API）↗</a>`;
   $("estateProfile").dataset.estate = profile.district;
 }
 

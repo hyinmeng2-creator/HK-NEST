@@ -22,7 +22,7 @@
   .v-header { padding: 20px 22px; background: linear-gradient(135deg, var(--pine), var(--pine-2)); color: #FFFFFF; }
   .v-header h2 { font-family: var(--serif); font-size: 17px; letter-spacing: 0.3px; }
   .v-header p { font-size: 12.5px; opacity: 0.85; margin-top: 3px; }
-  .v-stream { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: #FBFAF6; }
+  .v-stream { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 16px; background: var(--surface-2); }
   .v-row { display: flex; gap: 10px; max-width: 86%; }
   .v-row.visitor { align-self: flex-start; }
   .v-row.agent { align-self: flex-end; flex-direction: row-reverse; }
@@ -32,7 +32,7 @@
   .v-note { font-size: 11px; color: var(--muted); margin-top: 5px; }
   .v-footer { border-top: 1px solid var(--line); padding: 14px 16px; display: flex; gap: 10px; background: var(--surface); }
   .v-footer input { flex: 1; border: 1px solid var(--line); border-radius: 20px; padding: 11px 15px; font-size: 14px; outline: none; background: var(--surface-2); }
-  .v-footer button { background: var(--pine); color: #FFFFFF; border: none; padding: 11px 19px; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 14px rgba(30, 61, 52, 0.22); }
+  .v-footer button { background: var(--pine); color: #FFFFFF; border: none; padding: 11px 19px; border-radius: 20px; cursor: pointer; box-shadow: var(--primary-shadow); }
 </style>
 </head>
 <body>
@@ -71,6 +71,23 @@
     return m.text || "";
   }
 
+  function cardHtml(m) {
+    if (m.card?.type === "estate") {
+      const groups = m.card.amenitySummary || [];
+      const groupsHtml = groups.map(g =>
+        `<div class="v-amenity"><strong>${escapeHtml(g.label)}</strong>：${(g.items || []).map(escapeHtml).join("、")}</div>`
+      ).join("");
+      const mapHtml = m.card.mapLink
+        ? `<div class="v-amenity"><a href="${escapeHtml(m.card.mapLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">查看地图位置（外链占位）↗</a></div>`
+        : "";
+      return `<div class="v-card"><strong>周边画像与生活配套</strong>${groupsHtml}${mapHtml}</div>`;
+    }
+    if (m.card?.type === "property") {
+      return `<div class="v-card"><strong>在盘物业</strong><div>${escapeHtml(m.text || "")}</div></div>`;
+    }
+    return "";
+  }
+
   function render() {
     const t = currentThread();
     if (!t) return;
@@ -81,9 +98,10 @@
       const side = m.role === "visitor" ? "visitor" : "agent";
       const note = m.role === "agent" && m.translatedText && m.translatedText !== m.text
         ? `<div class="v-note">原文：${escapeHtml(m.text)}</div>` : "";
+      const card = cardHtml(m);
       return `
         <div class="v-row ${side}">
-          <div class="v-bubble">${escapeHtml(displayText(m))}${note}</div>
+          <div class="v-bubble">${escapeHtml(displayText(m))}${note}${card}</div>
         </div>`;
     }).join("");
     $("vStream").scrollTop = $("vStream").scrollHeight;

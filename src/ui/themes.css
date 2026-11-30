@@ -1,16 +1,18 @@
 /* 主题变量：四套配色，通过 <html data-theme="..."> 切换。
    新增主题时在此追加一组变量即可，组件样式全部引用变量，不写死颜色。 */
 
+/* 主题一：沉稳内敛（港式经典墨绿 + 黄铜，旧键 forest 兼容） */
 :root,
+[data-theme="classic"],
 [data-theme="forest"] {
-  --bg-grad-1: #F6F4EE;
-  --bg-grad-2: #F1EEE7;
+  --bg-grad-1: #F5F2EA;
+  --bg-grad-2: #ECE7D9;
   --surface: #FFFFFF;
-  --surface-2: #FAF8F3;
+  --surface-2: #FAF7F0;
   --ink: #171C1A;
   --ink-2: #424A45;
   --muted: #8B9089;
-  --line: #E8E3D8;
+  --line: #E7E0D0;
   --pine: #1E3D34;
   --pine-2: #2C554A;
   --brass: #B08544;
@@ -22,62 +24,81 @@
   --primary-shadow: 0 6px 16px rgba(30, 61, 52, 0.25);
 }
 
+/* 主题二：时尚大气（藏青 + 鎏金，中环写字楼质感；旧键 navy 兼容） */
+[data-theme="luxury"],
 [data-theme="navy"] {
-  --bg-grad-1: #F3F6F9;
-  --bg-grad-2: #ECF1F5;
+  --bg-grad-1: #F3F6FB;
+  --bg-grad-2: #E6ECF5;
   --surface: #FFFFFF;
-  --surface-2: #F5F8FA;
-  --ink: #16202B;
-  --ink-2: #3F4D59;
-  --muted: #7E8B96;
-  --line: #E2E8EE;
-  --pine: #1F3A5F;
-  --pine-2: #2E557F;
-  --brass: #3D7EA6;
-  --brass-soft: #E6EFF5;
-  --visitor: #EAF1F6;
-  --eaa-grad-1: #F3F8FB;
-  --eaa-grad-2: #E9F1F6;
-  --eaa-line: #D6E4EE;
-  --primary-shadow: 0 6px 16px rgba(31, 58, 95, 0.25);
+  --surface-2: #F5F8FC;
+  --ink: #14202E;
+  --ink-2: #3A4A5C;
+  --muted: #7A8794;
+  --line: #DDE5EF;
+  --pine: #16324F;
+  --pine-2: #274E73;
+  --brass: #C9A24B;
+  --brass-soft: #F3EAD3;
+  --visitor: #EAF0F7;
+  --eaa-grad-1: #F4F7FC;
+  --eaa-grad-2: #E9F0F8;
+  --eaa-line: #D4E0EE;
+  --primary-shadow: 0 6px 16px rgba(22, 50, 79, 0.28);
 }
 
+/* 主题三：年轻活泼（珊瑚橙 + 青碧，旺角市集活力；旧键 wine 兼容） */
+[data-theme="vibrant"],
 [data-theme="wine"] {
-  --bg-grad-1: #F6F3F1;
-  --bg-grad-2: #F0ECE9;
+  --bg-grad-1: #FFF4EF;
+  --bg-grad-2: #FFE9E0;
   --surface: #FFFFFF;
-  --surface-2: #F8F3F1;
-  --ink: #221A18;
-  --ink-2: #51423E;
-  --muted: #8E807B;
-  --line: #EAE1DD;
-  --pine: #5C2F2B;
-  --pine-2: #77413A;
-  --brass: #A9704F;
-  --brass-soft: #F5E9E2;
-  --visitor: #F3ECEA;
-  --eaa-grad-1: #FAF1EC;
-  --eaa-grad-2: #F4E7E0;
-  --eaa-line: #EBD7CC;
-  --primary-shadow: 0 6px 16px rgba(92, 47, 43, 0.25);
+  --surface-2: #FFF7F3;
+  --ink: #2A1B18;
+  --ink-2: #57403A;
+  --muted: #9A7E76;
+  --line: #F6DCD3;
+  --pine: #E8553A;
+  --pine-2: #F0735A;
+  --brass: #1FA98E;
+  --brass-soft: #DDF2EC;
+  --visitor: #FFE9E2;
+  --eaa-grad-1: #FFF3EE;
+  --eaa-grad-2: #FFEAE1;
+  --eaa-line: #F5D2C6;
+  --primary-shadow: 0 6px 16px rgba(232, 85, 58, 0.25);
 }
 
+/* 主题四：简约明亮（晴空蓝 + 暖白，海景住宅高-key；旧键 slate 兼容） */
+[data-theme="bright"],
 [data-theme="slate"] {
-  --bg-grad-1: #F4F5F6;
-  --bg-grad-2: #EDEFF1;
+  --bg-grad-1: #FFFFFF;
+  --bg-grad-2: #EFF6FC;
   --surface: #FFFFFF;
-  --surface-2: #F4F6F7;
-  --ink: #1B2126;
-  --ink-2: #434C53;
-  --muted: #7E878D;
-  --line: #E3E7EA;
-  --pine: #2B333A;
-  --pine-2: #45505A;
-  --brass: #5F727B;
-  --brass-soft: #EBF0F2;
-  --visitor: #EEF1F3;
-  --eaa-grad-1: #F5F7F8;
-  --eaa-grad-2: #EDF1F3;
-  --eaa-line: #DDE4E7;
-  --primary-shadow: 0 6px 16px rgba(43, 51, 58, 0.25);
+  --surface-2: #F7FBFE;
+  --ink: #16242E;
+  --ink-2: #3E525E;
+  --muted: #82949E;
+  --line: #E2EDF3;
+  --pine: #2E86C1;
+  --pine-2: #54A6D8;
+  --brass: #F2A03D;
+  --brass-soft: #FDEEDB;
+  --visitor: #EAF4FB;
+  --eaa-grad-1: #F5FAFE;
+  --eaa-grad-2: #ECF5FB;
+  --eaa-line: #D6E8F2;
+  --primary-shadow: 0 6px 16px rgba(46, 134, 193, 0.22);
 }
+
+/* 生活配套清单（工作台 + 卡片） */
+.amenity-group-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.amenity-group { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); }
+.amenity-label { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+.amenity-items { display: flex; flex-wrap: wrap; gap: 5px; }
+.amenity-item { font-size: 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.amenity-map { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--pine); text-decoration: none; border-bottom: 1px dashed var(--pine); }
+
+/* 客户端配套卡片 */
+.v-card { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.v-card strong { font-size: 12.5px; color: var(--ink-2); }
+.v-amenity { font-size: 12.5px; line-height: 1.55; color: var(--ink); }
