@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `index.html` | 代理工作台主界面 | ✅ 主入口 |
 | `visitor.html` | 访客对话页（演示跨语言收发） | ✅ 从工作台「访客链接」进入 |
-| `tests.html` | 46 项验收 + 回归测试页 | ✅ 可直接看红绿结果 |
+| `tests.html` | 37 项验收 + 回归测试页 | ✅ 可直接看红绿结果 |
 | `src/` | 程序代码模块 | 后台代码，不用单独打开 |
 | `docs/` | 清洗后的房源 CSV/JSON、模板、本指南 | 备查材料 |
 | `scripts/` | Excel 导入脚本 | 备查材料 |
@@ -42,14 +42,14 @@
 上传生效后，老师打开：
 
 - 工作台：https://hyinmeng2-creator.github.io/HK-NEST/
-- 测试页（46 项全绿）：https://hyinmeng2-creator.github.io/HK-NEST/tests.html
+- 测试页（37 项全绿）：https://hyinmeng2-creator.github.io/HK-NEST/tests.html
 - 访客页示例：https://hyinmeng2-creator.github.io/HK-NEST/visitor.html?thread=t3
   （t3 是英文客户 David Miller；也可在工作台打开其他会话后，点顶部「访客链接」复制对应地址）
 
 ## 五、上传后自己先自检一遍
 
 1. 打开工作台，左侧应能看到「張先生」「何太太」等待跟进会话；右侧房源列表有 15 条在盘、1 条已预订。
-2. 打开 `tests.html`，顶部应显示 **共 46 项：通过 46，失败 0**，背景绿色。
+2. 打开 `tests.html`，顶部应显示 **共 37 项：通过 37，失败 0**，背景绿色。
 3. 打开 t3（David Miller），在底部用中文发一句回复，再打开访客链接，确认客户侧看到英文译文（词库未覆盖的片段会标「待翻译」，属正常兜底）。
 4. 点顶部「合规记录」，能看到审计留痕和自动回复复盘队列。
 

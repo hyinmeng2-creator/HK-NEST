@@ -26,7 +26,7 @@ function draftReply(thread, properties, estates) {
   const p = linkedProperty(thread, properties);
   const estate = linkedEstate(p, estates);
   const transport = estate?.metrics?.transport?.detail || "邻近港铁站，具体步行时间待核实";
-  const areaZh = p?.areaSqft ? `${p.areaSqft}呎` : "面积待业主确认";
+  const areaZh = p?.areaSqft ? `${p.areaSqft}呎` : "面积待补";
   const priceZh = p ? `HK$${Number(p.price).toLocaleString("zh-HK")}/月` : "";
   const areaEn = p?.areaSqft ? `${p.areaSqft} sq ft` : "size TBD";
   const priceEn = p ? `HK$${Number(p.price).toLocaleString("en-US")}/month` : "";

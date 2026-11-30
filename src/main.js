@@ -7,7 +7,6 @@ import { createPersistAdapter } from "./persist/localStorage.js";
 import { renderAll } from "./ui/render.js";
 import { COMPLIANCE_TERMS } from "./compliance/rules.js";
 import { initTheme, THEMES, getTheme, setTheme } from "./services/theme.js";
-import { PROMPT_CHIPS } from "./data/prompts.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -117,7 +116,7 @@ function bindEvents() {
   $("sendEstateBtn").addEventListener("click", async () => {
     const estate = $("estateProfile").dataset.estate;
     const res = await pushEstateProfile(getState().activeThreadId, estate);
-    showToast(res.ok ? "周边画像与生活配套已发送给客户" : res.error);
+    showToast(res.ok ? "周边五维画像已发送给客户" : res.error);
   });
 
   // 底部输入框（发送期间禁用，防止重复提交）
@@ -170,22 +169,6 @@ function bindEvents() {
   // 三语术语表填充
   $("termsList").innerHTML = COMPLIANCE_TERMS
     .map(t => `<div>${t.zh} ⇄ ${t.hk} (${t.en})</div>`).join("");
-
-  // 三语高频咨询快捷气泡：点击把示例话术填入输入框，代理可编辑后再发送
-  const chipsBox = $("promptChips");
-  if (chipsBox) {
-    chipsBox.innerHTML = PROMPT_CHIPS.map((c, i) =>
-      `<button type="button" class="prompt-chip" data-chip="${i}"><span class="chip-lang">${c.label}</span>${c.text}</button>`
-    ).join("");
-    chipsBox.addEventListener("click", (e) => {
-      const chip = e.target.closest(".prompt-chip");
-      if (!chip) return;
-      const c = PROMPT_CHIPS[Number(chip.dataset.chip)];
-      if (!c) return;
-      input.value = c.text;
-      input.focus();
-    });
-  }
 }
 
 // ---------- 启动 ----------

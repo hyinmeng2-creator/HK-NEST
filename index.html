@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Jojo 客服工作台 · 28Hse / House730 三语接待</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23142E49'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F3EAD3' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231E3D34'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F1E6D2' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
 <script>
   // 渲染前先套用已存主题，避免首屏闪烁
   try { var _t = localStorage.getItem("hk-nest-theme"); if (_t) document.documentElement.dataset.theme = _t; } catch (e) {}
@@ -34,11 +34,9 @@
   .theme-swatch:hover { transform: scale(1.12); }
   .theme-swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brass); }
   .avatar-wrap { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brass-soft); }
-  .avatar-cartoon { display: flex; align-items: center; justify-content: center; }
-  .avatar-cartoon svg { display: block; }
-  .thread-avatar.sm { width: 38px; height: 38px; }
-  .cur-avatar.avatar-cartoon { }
   .avatar-initials { display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: 0.5px; }
+  .thread-avatar.sm { width: 38px; height: 38px; font-size: 15px; }
+  .cur-avatar.avatar-initials { font-size: 17px; }
   .msg-badge.fail { color: var(--danger); background: #F9E9E5; }
 
   .workspace-grid { flex: 1; display: grid; grid-template-columns: 300px minmax(460px, 1fr) 340px; gap: 16px; min-height: 0; padding: 16px; }
@@ -94,7 +92,6 @@
   .btn-confirm-send:hover { background: var(--pine-2); }
 
   .dialogue-footer { height: 66px; border-top: 1px solid var(--line); padding: 0 20px; display: flex; align-items: center; gap: 14px; }
-  .col-dialogue .prompt-chips { padding: 0 20px 10px; }
   .input-hint-wrap { flex: 1; display: flex; align-items: center; }
   .input-hint-wrap input { width: 100%; border: none; outline: none; font-size: 14px; background: transparent; }
   .input-actions { display: flex; align-items: center; gap: 12px; }
@@ -191,7 +188,7 @@
     <button class="nav-btn" id="btnVisitor">访客链接</button>
     <button class="nav-btn" id="btnReset" title="清空本地数据，恢复初始演示数据">重置演示数据</button>
     <div class="theme-picker" id="themePicker" role="group" aria-label="界面配色切换"></div>
-    <div class="avatar-wrap avatar-cartoon" title="Jojo (持牌代理)" aria-label="Jojo 头像"><svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="32" fill="#E9F4EE"/><path d="M13 62 Q16 49 32 49 Q48 49 51 62 Z" fill="#3F7A72"/><path d="M28.5 49 L32 53 L35.5 49 Z" fill="#FFFFFF" opacity="0.85"/><path d="M20 38 Q18 22 32 20 Q46 22 44 38 L43 46 Q45 34 42 29 L22 29 Q19 34 21 46 Z" fill="#3B2D26"/><rect x="29.5" y="40" width="5" height="7" rx="2" fill="#F6D7BC"/><circle cx="21.5" cy="35" r="2.2" fill="#F6D7BC"/><circle cx="42.5" cy="35" r="2.2" fill="#F6D7BC"/><ellipse cx="32" cy="34.5" rx="10.5" ry="12" fill="#F6D7BC"/><path d="M25.5 31.5 L29 31" stroke="#2E2A28" stroke-width="1.2" stroke-linecap="round"/><path d="M35 31 L38.5 31.5" stroke="#2E2A28" stroke-width="1.2" stroke-linecap="round"/><circle cx="27.5" cy="35.5" r="1.9" fill="#2E2A28"/><circle cx="36.5" cy="35.5" r="1.9" fill="#2E2A28"/><circle cx="28.2" cy="34.8" r="0.7" fill="#FFFFFF"/><circle cx="37.2" cy="34.8" r="0.7" fill="#FFFFFF"/><path d="M28.8 40.5 Q32 42.8 35.2 40.5" stroke="#2E2A28" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="avatar-wrap avatar-initials" title="Jojo (持牌代理)" style="background: var(--pine); color: #E9F0EC;">J</div>
   </div>
 </header>
 
@@ -222,7 +219,6 @@
 
     <div class="dialogue-stream" id="dialogueStream"></div>
 
-    <div class="prompt-chips" id="promptChips" aria-label="三语高频咨询快捷入口"></div>
     <div class="dialogue-footer">
       <div class="input-hint-wrap">
         <input type="text" id="agentInput" placeholder="简体中文 · 繁體粵語 · English" />
@@ -334,17 +330,17 @@
 
       <p style="margin:14px 0 8px;"><strong>推荐演示顺序（约 2 分钟）</strong></p>
       <ol class="guide-steps">
-        <li>左侧点击任意客户，中间查看对话；右上角四个色板可切换界面配色；输入框下方三条三语高频问题气泡，点击可一键填入话术再发送。</li>
+        <li>左侧点击任意客户，中间查看对话；右上角四个色板可切换界面配色。</li>
         <li>点右上「访客链接」复制，新标签页打开客户端，发一句“请问这套还在吗？”；回到本页可看到 AI 自动回复（标记「待复盘」）。</li>
         <li>打开「合规记录」：上方是监管审计留痕，下方是自动回复复盘队列，可点「无误 / 标记有误」。</li>
-        <li>在右侧房源区按地段、月租区间、户型、关键词检索匹配客户需求的房源，点「在盘 | 发送」推给客户；画像区点「发给客户」推送周边画像与生活配套清单。</li>
+        <li>在右侧房源区按地段、月租区间、户型、关键词检索匹配客户需求的房源，点「在盘 | 发送」推给客户；画像区点「发给客户」推送周边五维画像。</li>
         <li>在客户端发敏感句“我想落訂，係咪凶宅？”→ 系统自动转人工，不自动回复。</li>
         <li>选英文客户 David Miller，客服端用中文回复，客户端收到对应英文译文。</li>
       </ol>
 
       <p style="margin:14px 0 8px;"><strong>当前版本边界（如实说明）</strong></p>
       <div class="guide-boundary">
-        AI 草稿、翻译、消息渠道均为<strong>本地 mock / 词库兜底</strong>，未接真实大模型与外部 API；房源为导入的演示数据，存于浏览器本地。接真实服务时只需替换对应适配器，界面与流程不变。测试页 <code>tests.html</code> 共 46 项验收 / 回归用例。
+        AI 草稿、翻译、消息渠道均为<strong>本地 mock / 词库兜底</strong>，未接真实大模型与外部 API；房源为导入的演示数据，存于浏览器本地。接真实服务时只需替换对应适配器，界面与流程不变。测试页 <code>tests.html</code> 共 37 项验收 / 回归用例。
       </div>
     </div>
   </div>
