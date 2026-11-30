@@ -9,13 +9,12 @@ const $ = (id) => document.getElementById(id);
 
 const STATUS_LABEL = { active: "在盘", reserved: "已预订", sold: "已售出", archived: "已归档" };
 
-// 卡通治愈系头像：纯内联 SVG，不依赖外链图片，避免裂图；底色、发色、衣服与发型按姓名哈希取色。
-const AVATAR_BG = ["#FFE8C7", "#D9F2E3", "#FBE0E6", "#DCEBFB", "#EDE3F7", "#FFF3C9"];
-const AVATAR_SHIRT = ["#7FA88F", "#9DB7D6", "#D9A7B4", "#B9A6D6", "#E0B877", "#8FC7BC"];
-const AVATAR_HAIR = ["#6B4A3A", "#8A5A3B", "#4A372E", "#7A5230"];
-const SKIN = "#F9DEC6";
-const CHEEK = "#F6AE9D";
-const INK = "#3A2E28";
+// 职场人物头像：纯内联扁平 SVG，不依赖外链图片，避免裂图；性别、发色、着装与底色按姓名哈希取值。
+const AVATAR_BG = ["#EAF1FB", "#F3EAF7", "#E9F4EE", "#FBEFEA", "#FBEFF3", "#FFF6E3"];
+const AVATAR_SHIRT = ["#3E5C76", "#6B7F5E", "#8A5A63", "#5C5470", "#B08544", "#3F7A72"];
+const AVATAR_HAIR = ["#3B2D26", "#5A3E2E", "#2B2622", "#7A5230"];
+const SKINS = ["#F6D7BC", "#F2C9A8", "#EAB98F", "#F8DFC8"];
+const INK = "#2E2A28";
 
 function hashName(name) {
   let h = 0;
@@ -23,48 +22,86 @@ function hashName(name) {
   return h;
 }
 
-// 脑后发型：丸子头 / 长发 / 侧分短发 / 齐耳短发
-function hairBack(style, hair) {
-  if (style === 2) return `<circle cx="32" cy="16" r="7" fill="${hair}"/>`;
-  if (style === 3) return `<path d="M17 39 Q15 22 18 20 L46 20 Q49 22 47 39 L45 49 L42 49 Q42 36 42 34 L22 34 Q22 36 22 49 L19 49 Z" fill="${hair}"/>`;
-  if (style === 1) return `<path d="M18 34 Q17 22 22 20 L42 20 Q47 22 46 34 L44 30 Q40 25 32 25 Q24 25 20 30 Z" fill="${hair}"/>`;
-  return "";
-}
-
-function fringeFor(style, hair) {
-  if (style === 1) return `<path d="M19 34 Q19 21 32 21 Q45 21 45 34 Q38 24 29 26 Q23 28 19 34Z" fill="${hair}"/>`;
-  return `<path d="M19 34 Q19 21 32 21 Q45 21 45 34 Q40 25 32 25 Q24 25 19 34Z" fill="${hair}"/>`;
-}
-
 function avatarHtml(name, sizeClass = "thread-avatar") {
   const h = hashName(name);
   const bg = AVATAR_BG[h % AVATAR_BG.length];
   const shirt = AVATAR_SHIRT[h % AVATAR_SHIRT.length];
   const hair = AVATAR_HAIR[h % AVATAR_HAIR.length];
-  const style = h % 4;
-  // 丸子头配蝴蝶结，增加治愈感
-  const accessory = style === 2
-    ? `<path d="M32 12.5 L26.5 9.5 L26.5 15.5 Z" fill="${CHEEK}"/><path d="M32 12.5 L37.5 9.5 L37.5 15.5 Z" fill="${CHEEK}"/><circle cx="32" cy="12.5" r="1.8" fill="${INK}"/>`
-    : "";
+  const skin = SKINS[h % SKINS.length];
+  const female = h % 2 === 0;
+  const variant = Math.floor(h / 2) % 3;
+
+  // 发型：女性 长发 / 丸子头 / 齐肩；男性 侧分 / 短发 / 微卷
+  let hairTop = "", hairSide = "";
+  if (female) {
+    hairSide = `<path d="M20 38 Q18 22 32 20 Q46 22 44 38 L43 46 Q45 34 42 29 L22 29 Q19 34 21 46 Z" fill="${hair}"/>`;
+    if (variant === 1) {
+      hairTop = `<circle cx="32" cy="17" r="6.5" fill="${hair}"/>`;
+      hairSide = `<path d="M21 36 Q20 23 32 21 Q44 23 43 36 L42 42 Q43 32 40 28 L24 28 Q21 32 22 42 Z" fill="${hair}"/>`;
+    } else if (variant === 2) {
+      hairSide = `<path d="M20 37 Q19 23 32 21 Q45 23 44 37 L43 44 Q44 33 41 28 L23 28 Q20 33 21 44 Z" fill="${hair}"/>`;
+    }
+  } else {
+    hairSide = `<path d="M21 33 Q21 21 32 21 Q43 21 43 33 Q38 24 32 24 Q26 24 21 33Z" fill="${hair}"/>`;
+    if (variant === 1) {
+      hairSide = `<path d="M21 32 Q21 22 32 22 Q43 22 43 32 Q36 25 28 26 Q24 27 21 32Z" fill="${hair}"/>`;
+    }
+  }
+
   const svg = `<svg viewBox="0 0 64 64" width="100%" height="100%" role="img" aria-label="${escapeHtml(name || "客户")} 头像" xmlns="http://www.w3.org/2000/svg">
     <circle cx="32" cy="32" r="32" fill="${bg}"/>
-    <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
-    <path d="M14 61 Q16 48 32 48 Q48 48 50 61 Z" fill="${shirt}"/>
-    ${hairBack(style, hair)}
-    <circle cx="19.5" cy="38.5" r="2.8" fill="${SKIN}"/>
-    <circle cx="44.5" cy="38.5" r="2.8" fill="${SKIN}"/>
-    <circle cx="32" cy="37.5" r="15" fill="${SKIN}"/>
-    ${fringeFor(style, hair)}
-    <circle cx="26.5" cy="38" r="2.5" fill="${INK}"/>
-    <circle cx="37.5" cy="38" r="2.5" fill="${INK}"/>
-    <circle cx="27.4" cy="37.1" r="0.95" fill="#FFFFFF"/>
-    <circle cx="38.4" cy="37.1" r="0.95" fill="#FFFFFF"/>
-    <circle cx="22.8" cy="42.5" r="3.1" fill="${CHEEK}" opacity="0.5"/>
-    <circle cx="41.2" cy="42.5" r="3.1" fill="${CHEEK}" opacity="0.5"/>
-    <path d="M28.5 43.5 Q32 46.5 35.5 43.5" stroke="${INK}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
-    ${accessory}
+    <path d="M13 62 Q16 49 32 49 Q48 49 51 62 Z" fill="${shirt}"/>
+    <path d="M28.5 49 L32 53 L35.5 49 Z" fill="#FFFFFF" opacity="0.85"/>
+    ${hairTop}
+    ${hairSide}
+    <rect x="29.5" y="40" width="5" height="7" rx="2" fill="${skin}"/>
+    <circle cx="21.5" cy="35" r="2.2" fill="${skin}"/>
+    <circle cx="42.5" cy="35" r="2.2" fill="${skin}"/>
+    <ellipse cx="32" cy="34.5" rx="10.5" ry="12" fill="${skin}"/>
+    <path d="M25.5 31.5 L29 31" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M35 31 L38.5 31.5" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="27.5" cy="35.5" r="1.9" fill="${INK}"/>
+    <circle cx="36.5" cy="35.5" r="1.9" fill="${INK}"/>
+    <circle cx="28.2" cy="34.8" r="0.7" fill="#FFFFFF"/>
+    <circle cx="37.2" cy="34.8" r="0.7" fill="#FFFFFF"/>
+    <path d="M28.8 40.5 Q32 42.8 35.2 40.5" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
   </svg>`;
   return `<div class="${sizeClass} avatar-cartoon" title="${escapeHtml(name || "")}">${svg}</div>`;
+}
+
+// 房源示意封面：纯内联 SVG 城市楼宇插画，按房源哈希取天空配色；真实照片待接入房源 API 后替换。
+const COVER_SKY = [["#DCEBFB", "#B7D4EF"], ["#FBE0E6", "#F5C2CE"], ["#D9F2E3", "#B4E3CB"], ["#EDE3F7", "#D5C5EE"], ["#FFF3C9", "#F9DFA0"]];
+
+function hashStr(s) {
+  let h = 0;
+  for (const c of String(s || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+export function propertyCoverHtml(p, cls = "prop-cover") {
+  const h = hashStr(p?.id || p?.building || "x");
+  const [sky1, sky2] = COVER_SKY[h % COVER_SKY.length];
+  const tone = h % 3;
+  const buildingCols = ["#8FA8BF", "#7E93A8", "#93A6B8"];
+  const col = buildingCols[tone];
+  const windows = [1, 2, 3, 4].map(r => [1, 2, 3].map(c =>
+    `<rect x="${38 + c * 34}" y="${44 + r * 22}" width="12" height="9" rx="2" fill="#FFF6D8" opacity="${(h + r + c) % 3 === 0 ? 0.95 : 0.4}"/>`
+  ).join("")).join("");
+  const svg = `<svg viewBox="0 0 320 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" role="img" aria-label="房源示意配图" xmlns="http://www.w3.org/2000/svg">
+    <rect width="320" height="150" fill="${sky1}"/>
+    <rect width="320" height="150" fill="${sky2}" opacity="0.45"/>
+    <circle cx="266" cy="34" r="16" fill="#FFFFFF" opacity="0.8"/>
+    <rect x="30" y="58" width="70" height="92" rx="4" fill="${col}" opacity="0.85"/>
+    <rect x="118" y="34" width="86" height="116" rx="4" fill="${col}"/>
+    <rect x="222" y="70" width="68" height="80" rx="4" fill="${col}" opacity="0.85"/>
+    ${windows}
+    <rect x="40" y="70" width="12" height="9" rx="2" fill="#FFF6D8" opacity="0.5"/>
+    <rect x="40" y="94" width="12" height="9" rx="2" fill="#FFF6D8" opacity="0.8"/>
+    <rect x="150" y="48" width="12" height="9" rx="2" fill="#FFF6D8" opacity="0.6"/>
+    <rect x="172" y="72" width="12" height="9" rx="2" fill="#FFF6D8" opacity="0.9"/>
+    <rect x="234" y="84" width="12" height="9" rx="2" fill="#FFF6D8" opacity="0.6"/>
+  </svg>`;
+  return `<div class="${cls}">${svg}<span class="cover-tag">示意配图 · 实景照片待补</span></div>`;
 }
 
 export { avatarHtml };
@@ -145,17 +182,27 @@ function mapFrameHtml(embed, link) {
 
 function pricingLinesHtml(p) {
   const c = costBreakdown(p);
-  const lines = [c.rent, c.deposit, c.agencyFee, ...c.pending.map(x => `${x}：待确认`)];
+  const lines = [c.deposit, c.agencyFee, ...c.pending.map(x => `${x}：待确认`)];
   return `<div class="price-breakdown">${lines.map(x => `<div class="price-line">${escapeHtml(x)}</div>`).join("")}</div>`;
 }
 
 function propertyCardHtml(p) {
   if (!p) return "房源资料缺失";
-  const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待业主确认";
-  const elevator = p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : "";
-  return `${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}<br/>` +
-    `${escapeHtml(p.roomType)} · ${formatPrice(p)} · ${area}${elevator}` +
-    pricingLinesHtml(p);
+  const area = p.areaSqft ? `${p.areaSqft}呎` : "待业主确认";
+  const elevator = p.elevator ? `电梯${escapeHtml(p.elevator)}` : "电梯待确认";
+  const amenityTags = p.amenities
+    ? String(p.amenities).split(/[；;]/).map(s => s.trim()).filter(Boolean).slice(0, 4)
+    : [];
+  return `
+    ${propertyCoverHtml(p)}
+    <div class="prop-card-title">${escapeHtml(p.district)} · ${escapeHtml(p.building)}</div>
+    <div class="meta-row"><b>单位</b> ${escapeHtml(p.unit)}</div>
+    <div class="meta-row"><b>户型</b> ${escapeHtml(p.roomType)} · <b>面积</b> ${area} · ${elevator}</div>
+    ${p.transport ? `<div class="meta-row"><b>交通</b> ${escapeHtml(p.transport)}</div>` : ""}
+    ${amenityTags.length ? `<div class="amenity-items">${amenityTags.map(t => `<span class="amenity-item">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
+    <div class="prop-price-lg">${formatPrice(p)}</div>
+    ${p.highlights ? `<div class="meta-row prop-highlights">${escapeHtml(p.highlights)}</div>` : ""}
+    ${pricingLinesHtml(p)}`;
 }
 
 function deliveryTag(m) {
@@ -294,11 +341,14 @@ export function renderProperties() {
       : `<button class="prop-link-send" data-action="send-property" data-pid="${p.id}" aria-label="推送房源 ${escapeHtml(p.building)}">在盘 | 发送</button>`;
     return `
       <div class="prop-item ${closed ? "prop-closed" : ""}">
-        <div class="prop-title">${escapeHtml(p.district)} · ${escapeHtml(p.building)}</div>
-        <div class="prop-price">${formatPrice(p)} <span class="prop-badge">${escapeHtml(STATUS_LABEL[p.status] || p.status)}</span></div>
-        <div class="prop-desc-line">
-          <span>${escapeHtml(p.unit)} · ${escapeHtml(p.roomType)} · ${area}${elevator}</span>
-          ${action}
+        <div class="prop-listing">
+          ${propertyCoverHtml(p, "prop-thumb")}
+          <div class="prop-info">
+            <div class="prop-title">${escapeHtml(p.district)} · ${escapeHtml(p.building)}</div>
+            <div class="prop-price">${formatPrice(p)} <span class="prop-badge">${escapeHtml(STATUS_LABEL[p.status] || p.status)}</span></div>
+            <div class="prop-desc-line"><span>${escapeHtml(p.unit)} · ${escapeHtml(p.roomType)} · ${area}${elevator}</span></div>
+            <div class="prop-action">${action}</div>
+          </div>
         </div>
       </div>`;
   }).join("") || '<div class="prop-empty">暂无该状态房源</div>';

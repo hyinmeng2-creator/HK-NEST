@@ -2,8 +2,8 @@
 const THEME_KEY = "hk-nest-theme";
 
 export const THEMES = [
+  { id: "luxury",   name: "专业信任 · 墨蓝鎏金", swatch: ["#16324F", "#C9A24B"] },
   { id: "classic",  name: "沉稳内敛 · 墨绿黄铜", swatch: ["#1E3D34", "#B08544"] },
-  { id: "luxury",   name: "时尚大气 · 藏青鎏金", swatch: ["#16324F", "#C9A24B"] },
   { id: "vibrant",  name: "年轻活泼 · 珊瑚青碧", swatch: ["#E8553A", "#1FA98E"] },
   { id: "bright",   name: "简约明亮 · 晴空蓝白", swatch: ["#2E86C1", "#F2A03D"] }
 ];
@@ -21,7 +21,7 @@ const LEGACY = {
 function normalize(id) {
   if (VALID.has(id)) return id;
   if (LEGACY[id]) return LEGACY[id];
-  return "classic";
+  return "luxury";
 }
 
 export function getTheme() {

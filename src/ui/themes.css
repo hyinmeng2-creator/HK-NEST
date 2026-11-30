@@ -24,26 +24,26 @@
   --primary-shadow: 0 6px 16px rgba(30, 61, 52, 0.25);
 }
 
-/* 主题二：时尚大气（藏青 + 鎏金，中环写字楼质感；旧键 navy 兼容） */
+/* 主题二：专业信任（墨蓝 + 鎏金，高端地产服务质感；旧键 navy 兼容） */
 [data-theme="luxury"],
 [data-theme="navy"] {
-  --bg-grad-1: #F3F6FB;
-  --bg-grad-2: #E6ECF5;
+  --bg-grad-1: #F2F5FA;
+  --bg-grad-2: #E4EBF4;
   --surface: #FFFFFF;
   --surface-2: #F5F8FC;
-  --ink: #14202E;
-  --ink-2: #3A4A5C;
-  --muted: #7A8794;
-  --line: #DDE5EF;
-  --pine: #16324F;
-  --pine-2: #274E73;
+  --ink: #13202E;
+  --ink-2: #38485A;
+  --muted: #768392;
+  --line: #D9E2ED;
+  --pine: #142E49;
+  --pine-2: #264C70;
   --brass: #C9A24B;
   --brass-soft: #F3EAD3;
-  --visitor: #EAF0F7;
+  --visitor: #E9EFF7;
   --eaa-grad-1: #F4F7FC;
   --eaa-grad-2: #E9F0F8;
   --eaa-line: #D4E0EE;
-  --primary-shadow: 0 6px 16px rgba(22, 50, 79, 0.28);
+  --primary-shadow: 0 6px 16px rgba(20, 46, 73, 0.28);
 }
 
 /* 主题三：年轻活泼（珊瑚橙 + 青碧，旺角市集活力；旧键 wine 兼容） */
@@ -113,5 +113,28 @@
 .v-map { width: 100%; height: 150px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); display: block; margin: 4px 0; }
 .price-breakdown { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
 .price-line { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
+
+/* 房源卡片封面与结构化信息 */
+.prop-cover { position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 10px; background: var(--surface-2); }
+.prop-cover svg { display: block; width: 100%; height: 120px; }
+.cover-tag { position: absolute; right: 8px; bottom: 8px; font-size: 10px; background: rgba(255,255,255,0.88); color: var(--muted); border-radius: 8px; padding: 2px 8px; }
+.prop-thumb { width: 88px; height: 66px; flex-shrink: 0; border-radius: 10px; overflow: hidden; position: relative; margin-bottom: 0; }
+.prop-thumb svg { height: 100%; }
+.prop-thumb .cover-tag { font-size: 9px; padding: 1px 6px; }
+.prop-listing { display: flex; gap: 12px; }
+.prop-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.prop-card-title { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.prop-price-lg { font-size: 16px; font-weight: 700; color: var(--pine); margin: 4px 0 2px; }
+.meta-row { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.meta-row b { color: var(--ink); font-weight: 600; }
+.prop-highlights { color: var(--ink-2); }
+.prop-action { margin-top: 4px; display: flex; justify-content: flex-end; }
+.v-prop .prop-thumb { width: 100%; height: 80px; margin-bottom: 8px; }
 .v-prop-btn { margin-top: 8px; border: none; background: var(--pine); color: #FFFFFF; border-radius: 14px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; }
 .v-status-pill { display: inline-block; margin-left: 6px; font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+
+/* 三语高频咨询快捷气泡（Prompt Chips） */
+.prompt-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.prompt-chip { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: border-color 0.15s, color 0.15s, background 0.15s; }
+.prompt-chip:hover { border-color: var(--brass); color: var(--pine); background: var(--brass-soft); }
+.prompt-chip .chip-lang { font-size: 10.5px; font-weight: 700; color: var(--brass); letter-spacing: 0.02em; }

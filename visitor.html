@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>客户端对话 · Jojo 代理</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231E3D34'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F1E6D2' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23142E49'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F3EAD3' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
 <script>
   try { var _t = localStorage.getItem("hk-nest-theme"); if (_t) document.documentElement.dataset.theme = _t; } catch (e) {}
 </script>
@@ -36,6 +36,9 @@
   .v-lang-chips { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
   .v-lang-chip { font-size: 10.5px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--ink-2); }
   .v-agent-note { font-size: 11px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; }
+  .v-lang-switch { display: inline-flex; gap: 4px; margin-top: 10px; background: rgba(255,255,255,0.14); border-radius: 999px; padding: 3px; }
+  .v-lang-switch button { border: none; background: transparent; color: rgba(255,255,255,0.85); font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+  .v-lang-switch button.active { background: var(--brass); color: #FFFFFF; font-weight: 600; }
   .v-browse-bar { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
   .v-browse-bar button { flex: 1; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); border-radius: 16px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
   .v-browse { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); display: none; flex-direction: column; gap: 10px; max-height: 42%; overflow-y: auto; }
@@ -46,6 +49,8 @@
   .v-prop-title { font-size: 13px; font-weight: 600; color: var(--ink); }
   .v-prop-sub { font-size: 12px; color: var(--ink-2); margin-top: 3px; line-height: 1.5; }
   .v-footer { border-top: 1px solid var(--line); padding: 14px 16px; display: flex; gap: 10px; background: var(--surface); }
+  .v-phone-chips { padding: 10px 16px 0; }
+  #vPromptChips { padding: 10px 16px 0; }
   .v-footer input { flex: 1; border: 1px solid var(--line); border-radius: 20px; padding: 11px 15px; font-size: 14px; outline: none; background: var(--surface-2); }
   .v-footer button { background: var(--pine); color: #FFFFFF; border: none; padding: 11px 19px; border-radius: 20px; cursor: pointer; box-shadow: var(--primary-shadow); }
 </style>
@@ -55,6 +60,7 @@
   <div class="v-header">
     <h2 id="vName">客户对话</h2>
     <p id="vMeta">客户端 · 与持牌代理 Jojo 对话</p>
+    <div class="v-lang-switch" id="vLangSwitch" aria-label="演示语言快捷切换"></div>
   </div>
   <div class="v-agent" id="vAgent"></div>
   <div class="v-browse-bar">
@@ -62,6 +68,7 @@
   </div>
   <div class="v-browse" id="vBrowse"></div>
   <div class="v-stream" id="vStream"></div>
+  <div class="prompt-chips" id="vPromptChips" aria-label="三语高频咨询快捷入口"></div>
   <div class="v-footer">
     <input type="text" id="vInput" placeholder="Type your message / 输入消息" />
     <button id="vSend">发送</button>
@@ -77,6 +84,8 @@
   import { AGENT_PROFILE } from "./src/data/agent.js";
   import { costBreakdown } from "./src/services/pricing.js";
   import { embedMapUrl, externalMapUrl, poiSearchUrl } from "./src/services/map.js";
+  import { propertyCoverHtml } from "./src/ui/render.js";
+  import { PROMPT_CHIPS } from "./src/data/prompts.js";
 
   const params = new URLSearchParams(location.search);
   const threadId = params.get("thread");
@@ -111,17 +120,23 @@
 
   function pricingHtml(p) {
     const c = costBreakdown(p);
-    const lines = [c.rent, c.deposit, c.agencyFee, ...c.pending.map(x => `${x}：待确认`)];
+    const lines = [c.deposit, c.agencyFee, ...c.pending.map(x => `${x}：待确认`)];
     return `<div class="price-breakdown">${lines.map(x => `<div class="price-line">${escapeHtml(x)}</div>`).join("")}</div>`;
   }
 
   function propertySummaryHtml(p) {
     if (!p) return "";
-    const area = p.areaSqft ? `${p.areaSqft} 呎` : "面积待业主确认";
+    const area = p.areaSqft ? `${p.areaSqft} 呎` : "待业主确认";
     const elevator = p.elevator ? `电梯${escapeHtml(p.elevator)}` : "电梯待确认";
+    const tags = p.amenities
+      ? String(p.amenities).split(/[；;]/).map(s => s.trim()).filter(Boolean).slice(0, 4)
+      : [];
     return `
-      <div class="v-prop-sub">${escapeHtml(p.roomType)} · ${escapeHtml(area)} · ${elevator}</div>
-      ${p.amenities ? `<div class="v-prop-sub">配套：${escapeHtml(p.amenities)}</div>` : ""}
+      <div class="meta-row"><b>户型</b> ${escapeHtml(p.roomType)} · <b>面积</b> ${area} · ${elevator}</div>
+      ${p.transport ? `<div class="meta-row"><b>交通</b> ${escapeHtml(p.transport)}</div>` : ""}
+      ${tags.length ? `<div class="amenity-items">${tags.map(t => `<span class="amenity-item">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
+      <div class="prop-price-lg">${formatPrice(p)}</div>
+      ${p.highlights ? `<div class="meta-row prop-highlights">${escapeHtml(p.highlights)}</div>` : ""}
       ${pricingHtml(p)}`;
   }
 
@@ -159,7 +174,7 @@
         }).join("") +
         (mapLink ? `<div class="v-amenity"><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">在地图中查看周边 ↗</a></div>` : "") +
         `</div>` : "";
-      return `<div class="v-card"><strong>${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}</strong>${propertySummaryHtml(p)}${amenityHtml}</div>`;
+      return `<div class="v-card">${propertyCoverHtml(p)}<strong>${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}</strong>${propertySummaryHtml(p)}${amenityHtml}</div>`;
     }
     return "";
   }
@@ -199,6 +214,7 @@
       </div>`;
     const cards = list.map(p => `
       <div class="v-prop">
+        ${propertyCoverHtml(p, "prop-thumb")}
         <div class="v-prop-title">${escapeHtml(p.district)} · ${escapeHtml(p.building)}</div>
         <div class="v-prop-sub">${escapeHtml(p.unit)} · ${escapeHtml(p.roomType)} · ${formatPrice(p)}</div>
         <div class="v-prop-sub">${p.areaSqft ? `${p.areaSqft} 呎` : "面积待业主确认"}${p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : ""}</div>
@@ -266,6 +282,40 @@
     $("vBrowse").classList.toggle("open", browse.open);
     $("vBrowseBtn").textContent = browse.open ? "收起房源列表" : "浏览在盘房源";
     if (browse.open) renderBrowse();
+  });
+
+  // 三语高频咨询快捷气泡：点击填入输入框，客户可编辑后再发送
+  const vChipsBox = $("vPromptChips");
+  vChipsBox.innerHTML = PROMPT_CHIPS.map((c, i) =>
+    `<button type="button" class="prompt-chip" data-chip="${i}"><span class="chip-lang">${c.label}</span>${c.text}</button>`
+  ).join("");
+  vChipsBox.addEventListener("click", (e) => {
+    const chip = e.target.closest(".prompt-chip");
+    if (!chip) return;
+    const c = PROMPT_CHIPS[Number(chip.dataset.chip)];
+    if (!c) return;
+    $("vInput").value = c.text;
+    $("vInput").focus();
+  });
+
+  // 演示语言快捷切换：填入对应语言的开场问候，会话语言仍由消息内容自动识别
+  const LANG_SWITCH = [
+    { lang: "zh-Hans", label: "普通话", greeting: "你好，我想了解一下这边的房源。" },
+    { lang: "zh-Hant", label: "粵語", greeting: "你好，呢度有冇啱心水嘅租盤介紹？" },
+    { lang: "en", label: "English", greeting: "Hi, I'd like to check out the available flats." }
+  ];
+  const langBox = $("vLangSwitch");
+  langBox.innerHTML = LANG_SWITCH.map((l, i) =>
+    `<button type="button" data-lang="${i}">${l.label}</button>`
+  ).join("");
+  langBox.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-lang]");
+    if (!btn) return;
+    const l = LANG_SWITCH[Number(btn.dataset.lang)];
+    langBox.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("vInput").value = l.greeting;
+    $("vInput").focus();
   });
   render();
 </script>

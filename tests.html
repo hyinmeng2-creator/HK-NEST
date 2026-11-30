@@ -31,6 +31,7 @@
   import { createPersistAdapter } from "./src/persist/localStorage.js";
   import { costBreakdown } from "./src/services/pricing.js";
   import { AGENT_PROFILE } from "./src/data/agent.js";
+  import { propertyCoverHtml } from "./src/ui/render.js";
 
   initStore(createPersistAdapter("hk-nest-test-v1"));
 
@@ -427,6 +428,13 @@
     assert(card.mapEmbed && card.mapEmbed.includes("openstreetmap.org"), "应附内嵌地图");
     assert(card.mapLink && card.mapLink.includes("openstreetmap.org"), "应附大图链接");
     assert(card.amenitySummary.every(g => g.poiUrl && g.poiUrl.includes("openstreetmap.org")), "每类配套应有 POI 检索链接");
+  });
+
+  test("R32", "房源卡片生成内联示意封面并标注实景照片待补", () => {
+    const p = getState().properties.find(x => x.price);
+    const html = propertyCoverHtml(p);
+    assert(html.includes("<svg"), "封面应为内联 SVG，不依赖外链图片");
+    assert(html.includes("示意配图"), "应明确标注为示意配图");
   });
 
   for (const c of cases) {
