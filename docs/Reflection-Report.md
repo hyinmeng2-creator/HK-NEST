@@ -8,7 +8,7 @@
 
 HK-NEST is a browser-based prototype for a Hong Kong estate agent who receives enquiries in Simplified Chinese, Traditional Chinese (Cantonese), and English. The workflow runs from an incoming client message to a drafted reply: the system detects the language, checks the message against EAA red lines, and either prepares a low-risk reply for review or escalates high-risk cases (negotiation, booking, signing, murder-house / title enquiries, promises of value) to a human agent. The workbench also supports property search by district, rent range, flat type and keyword, pushes listings and area profiles to clients, records every outgoing message with a channel receipt, and keeps an audit trail for review. The client side shows an agent trust card, a public list of active listings the client can filter and enquire about, a client-friendly status label, and the reply in the client's own language; internal stock, rules and review queues are not exposed.
 
-This is a no-server, pure-frontend MVP. The AI draft, translation and message channel are local mock implementations behind replaceable adapters; 16 real rental listings were imported from an Excel sheet, and 44 acceptance and regression tests are provided in `tests.html`.
+This is a no-server, pure-frontend MVP. The AI draft, translation and message channel are local mock implementations behind replaceable adapters; 16 real rental listings were imported from an Excel sheet, and 45 acceptance and regression tests are provided in `tests.html`.
 
 ## 2. Reflection Report
 

@@ -417,6 +417,18 @@
     assert(/持牌代理/.test(AGENT_PROFILE.note) && /人工/.test(AGENT_PROFILE.note), "说明 AI 草稿经代理核对与人工兜底");
   });
 
+  test("R31", "推送房源卡片自动附带区域配套摘要与内嵌地图", async () => {
+    _resetForTest();
+    const res = await pushProperty("t1", "r5");
+    assert(res.ok, "推送成功");
+    const card = res.message.card;
+    assert(card.type === "property" && card.propertyId === "r5", "卡片关联房源");
+    assert(Array.isArray(card.amenitySummary) && card.amenitySummary.length >= 5, "应附六类配套摘要");
+    assert(card.mapEmbed && card.mapEmbed.includes("openstreetmap.org"), "应附内嵌地图");
+    assert(card.mapLink && card.mapLink.includes("openstreetmap.org"), "应附大图链接");
+    assert(card.amenitySummary.every(g => g.poiUrl && g.poiUrl.includes("openstreetmap.org")), "每类配套应有 POI 检索链接");
+  });
+
   for (const c of cases) {
     const li = document.createElement("li");
     try {

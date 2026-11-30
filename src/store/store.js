@@ -175,6 +175,26 @@ export function findEstateProfile(district) {
   return getAdapters().property.getEstateProfile(district, state.estates);
 }
 
+// 按地段宽松匹配画像（房源地段可能是简称，画像可能带英文别名）。
+function resolveProfile(district) {
+  if (!district) return null;
+  const exact = state.estates.find(e => e.district === district);
+  if (exact) return exact;
+  return state.estates.find(e =>
+    e.district.includes(district) || district.includes(e.district.split("（")[0])
+  ) || null;
+}
+
+// 生成某画像的配套摘要（六类，每类最多 3 条 + POI 检索链接），供房源卡片随附备注。
+function amenitySummaryOf(profile) {
+  return (profile.amenities || []).map(a => ({
+    key: a.key,
+    label: a.label,
+    items: (a.items || []).slice(0, 3),
+    poiUrl: poiSearchUrl(profile, a.key)
+  }));
+}
+
 // ---------- 消息动作 ----------
 
 export async function sendAgentMessage(threadId, text, source = "human") {
@@ -359,13 +379,22 @@ export async function pushProperty(threadId, propertyId) {
     thread.linkedPropertyIds.push(propertyId);
   }
 
+  // 房源卡片自动附带所在区域的周边配套备注与地图入口，无需再单独推送画像。
+  const profile = resolveProfile(property.district);
+  const estateCard = profile ? {
+    estate: profile.district,
+    amenitySummary: amenitySummaryOf(profile),
+    mapEmbed: embedMapUrl(profile),
+    mapLink: externalMapUrl(profile)
+  } : {};
+
   const message = {
     id: nextId("m"),
     role: "agent",
     text: `已推送在盘物业：${property.district} ${property.building}`,
     timestamp: new Date().toISOString(),
     source: "human",
-    card: { type: "property", propertyId },
+    card: { type: "property", propertyId, ...estateCard },
     reviewStatus: "none"
   };
   thread.messages.push(message);

@@ -69,13 +69,14 @@
 </div>
 
 <script type="module">
-  import { initStore, subscribe, getState, receiveVisitorMessage, searchPublicProperties, listDistricts } from "./src/store/store.js";
+  import { initStore, subscribe, getState, receiveVisitorMessage, searchPublicProperties, listDistricts, findEstateProfile } from "./src/store/store.js";
   import { createPersistAdapter } from "./src/persist/localStorage.js";
   import { escapeHtml, formatTime, formatPrice } from "./src/ui/escape.js";
   import { languageLabel } from "./src/services/language.js";
   import { initTheme } from "./src/services/theme.js";
   import { AGENT_PROFILE } from "./src/data/agent.js";
   import { costBreakdown } from "./src/services/pricing.js";
+  import { embedMapUrl, externalMapUrl, poiSearchUrl } from "./src/services/map.js";
 
   const params = new URLSearchParams(location.search);
   const threadId = params.get("thread");
@@ -144,7 +145,21 @@
     if (m.card?.type === "property") {
       const p = propertyById(m.card.propertyId);
       if (!p) return `<div class="v-card"><strong>在盘物业</strong><div>${escapeHtml(m.text || "")}</div></div>`;
-      return `<div class="v-card"><strong>${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}</strong>${propertySummaryHtml(p)}</div>`;
+      const profile = m.card.estate ? findEstateProfile(m.card.estate) : null;
+      const groups = m.card.amenitySummary || (profile?.amenities || []);
+      const mapEmbed = m.card.mapEmbed || (profile ? embedMapUrl(profile) : "");
+      const mapLink = m.card.mapLink || (profile ? externalMapUrl(profile) : "");
+      const mapFrame = mapEmbed
+        ? `<iframe class="v-map" src="${escapeHtml(mapEmbed)}" title="区域位置示意" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups"></iframe><div class="map-fallback">地图需联网加载；若未显示，可点下方链接在新窗口查看。</div>`
+        : "";
+      const amenityHtml = groups.length ? `<div class="v-prop-amenities"><div class="v-amenity-sub">周边配套 · ${escapeHtml(profile?.shortLabel || m.card.estate || p.district)}</div>${mapFrame}` +
+        groups.map(g => {
+          const poi = g.poiUrl ? ` <a href="${escapeHtml(g.poiUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">地图搜周边 ↗</a>` : "";
+          return `<div class="v-amenity"><strong>${escapeHtml(g.label)}</strong>：${(g.items || []).map(escapeHtml).join("、")}${poi}</div>`;
+        }).join("") +
+        (mapLink ? `<div class="v-amenity"><a href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">在地图中查看周边 ↗</a></div>` : "") +
+        `</div>` : "";
+      return `<div class="v-card"><strong>${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}</strong>${propertySummaryHtml(p)}${amenityHtml}</div>`;
     }
     return "";
   }

@@ -9,26 +9,65 @@ const $ = (id) => document.getElementById(id);
 
 const STATUS_LABEL = { active: "在盘", reserved: "已预订", sold: "已售出", archived: "已归档" };
 
-// 纯色首字母头像：不依赖外链图片，避免裂图；配色按姓名哈希取色。
-const AVATAR_COLORS = [
-  ["#1E3D34", "#E9F0EC"],
-  ["#16324F", "#E6ECF5"],
-  ["#E8553A", "#FFE9E2"],
-  ["#2E86C1", "#EAF4FB"],
-  ["#1FA98E", "#DDF2EC"]
-];
+// 卡通治愈系头像：纯内联 SVG，不依赖外链图片，避免裂图；底色、发色、衣服与发型按姓名哈希取色。
+const AVATAR_BG = ["#FFE8C7", "#D9F2E3", "#FBE0E6", "#DCEBFB", "#EDE3F7", "#FFF3C9"];
+const AVATAR_SHIRT = ["#7FA88F", "#9DB7D6", "#D9A7B4", "#B9A6D6", "#E0B877", "#8FC7BC"];
+const AVATAR_HAIR = ["#6B4A3A", "#8A5A3B", "#4A372E", "#7A5230"];
+const SKIN = "#F9DEC6";
+const CHEEK = "#F6AE9D";
+const INK = "#3A2E28";
 
-function avatarColor(name) {
+function hashName(name) {
   let h = 0;
   for (const c of String(name || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  return h;
+}
+
+// 脑后发型：丸子头 / 长发 / 侧分短发 / 齐耳短发
+function hairBack(style, hair) {
+  if (style === 2) return `<circle cx="32" cy="16" r="7" fill="${hair}"/>`;
+  if (style === 3) return `<path d="M17 39 Q15 22 18 20 L46 20 Q49 22 47 39 L45 49 L42 49 Q42 36 42 34 L22 34 Q22 36 22 49 L19 49 Z" fill="${hair}"/>`;
+  if (style === 1) return `<path d="M18 34 Q17 22 22 20 L42 20 Q47 22 46 34 L44 30 Q40 25 32 25 Q24 25 20 30 Z" fill="${hair}"/>`;
+  return "";
+}
+
+function fringeFor(style, hair) {
+  if (style === 1) return `<path d="M19 34 Q19 21 32 21 Q45 21 45 34 Q38 24 29 26 Q23 28 19 34Z" fill="${hair}"/>`;
+  return `<path d="M19 34 Q19 21 32 21 Q45 21 45 34 Q40 25 32 25 Q24 25 19 34Z" fill="${hair}"/>`;
 }
 
 function avatarHtml(name, sizeClass = "thread-avatar") {
-  const initial = escapeHtml((name || "?").trim().charAt(0).toUpperCase());
-  const [bg, fg] = avatarColor(name);
-  return `<div class="${sizeClass} avatar-initials" style="background:${bg};color:${fg}">${initial}</div>`;
+  const h = hashName(name);
+  const bg = AVATAR_BG[h % AVATAR_BG.length];
+  const shirt = AVATAR_SHIRT[h % AVATAR_SHIRT.length];
+  const hair = AVATAR_HAIR[h % AVATAR_HAIR.length];
+  const style = h % 4;
+  // 丸子头配蝴蝶结，增加治愈感
+  const accessory = style === 2
+    ? `<path d="M32 12.5 L26.5 9.5 L26.5 15.5 Z" fill="${CHEEK}"/><path d="M32 12.5 L37.5 9.5 L37.5 15.5 Z" fill="${CHEEK}"/><circle cx="32" cy="12.5" r="1.8" fill="${INK}"/>`
+    : "";
+  const svg = `<svg viewBox="0 0 64 64" width="100%" height="100%" role="img" aria-label="${escapeHtml(name || "客户")} 头像" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="32" cy="32" r="32" fill="${bg}"/>
+    <circle cx="32" cy="32" r="26.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
+    <path d="M14 61 Q16 48 32 48 Q48 48 50 61 Z" fill="${shirt}"/>
+    ${hairBack(style, hair)}
+    <circle cx="19.5" cy="38.5" r="2.8" fill="${SKIN}"/>
+    <circle cx="44.5" cy="38.5" r="2.8" fill="${SKIN}"/>
+    <circle cx="32" cy="37.5" r="15" fill="${SKIN}"/>
+    ${fringeFor(style, hair)}
+    <circle cx="26.5" cy="38" r="2.5" fill="${INK}"/>
+    <circle cx="37.5" cy="38" r="2.5" fill="${INK}"/>
+    <circle cx="27.4" cy="37.1" r="0.95" fill="#FFFFFF"/>
+    <circle cx="38.4" cy="37.1" r="0.95" fill="#FFFFFF"/>
+    <circle cx="22.8" cy="42.5" r="3.1" fill="${CHEEK}" opacity="0.5"/>
+    <circle cx="41.2" cy="42.5" r="3.1" fill="${CHEEK}" opacity="0.5"/>
+    <path d="M28.5 43.5 Q32 46.5 35.5 43.5" stroke="${INK}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    ${accessory}
+  </svg>`;
+  return `<div class="${sizeClass} avatar-cartoon" title="${escapeHtml(name || "")}">${svg}</div>`;
 }
+
+export { avatarHtml };
 
 export function renderAll() {
   renderThreadList();
@@ -147,10 +186,18 @@ function agentBubbleHtml(m) {
 function messageBubble(t, m) {
   if (m.card?.type === "property") {
     const p = getState().properties.find(x => x.id === m.card.propertyId);
+    const profile = m.card.estate ? findEstateProfile(m.card.estate) : null;
+    const groups = m.card.amenitySummary || (profile?.amenities || []);
+    const mapEmbed = m.card.mapEmbed || (profile ? embedMapUrl(profile) : "");
+    const mapLink = m.card.mapLink || (profile ? externalMapUrl(profile) : "");
+    const mapHtml = mapFrameHtml(mapEmbed, mapLink);
+    const amenityHtml = Array.isArray(groups) && groups.length
+      ? `<div class="prop-amenities"><div class="amenity-sub">周边配套 · ${escapeHtml(profile?.shortLabel || m.card.estate || p?.district || "")}</div>${mapHtml}<div class="amenity-group-list">${amenityGroupsHtml(groups, profile)}</div></div>`
+      : "";
     return `
       <div class="chat-msg-row agent-row">
         ${avatarHtml("Jojo", "thread-avatar sm")}
-        <div class="msg-card"><strong>已推送在盘物业</strong><br/>${propertyCardHtml(p)}${deliveryTag(m)}</div>
+        <div class="msg-card"><strong>已推送在盘物业</strong><br/>${propertyCardHtml(p)}${amenityHtml}${deliveryTag(m)}</div>
       </div>`;
   }
   if (m.card?.type === "estate") {
