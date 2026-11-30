@@ -30,6 +30,21 @@
   .visitor .v-bubble { background: var(--visitor); border-radius: 4px 16px 16px 16px; }
   .agent .v-bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 16px 4px 16px 16px; box-shadow: var(--shadow-sm); }
   .v-note { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .v-agent { padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .v-agent-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .v-agent-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .v-lang-chips { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+  .v-lang-chip { font-size: 10.5px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--ink-2); }
+  .v-agent-note { font-size: 11px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; }
+  .v-browse-bar { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .v-browse-bar button { flex: 1; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); border-radius: 16px; padding: 8px 12px; font-size: 13px; cursor: pointer; }
+  .v-browse { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); display: none; flex-direction: column; gap: 10px; max-height: 42%; overflow-y: auto; }
+  .v-browse.open { display: flex; }
+  .v-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .v-filters select { border: 1px solid var(--line); border-radius: 12px; padding: 7px 10px; font-size: 12.5px; background: var(--surface); color: var(--ink); }
+  .v-prop { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+  .v-prop-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .v-prop-sub { font-size: 12px; color: var(--ink-2); margin-top: 3px; line-height: 1.5; }
   .v-footer { border-top: 1px solid var(--line); padding: 14px 16px; display: flex; gap: 10px; background: var(--surface); }
   .v-footer input { flex: 1; border: 1px solid var(--line); border-radius: 20px; padding: 11px 15px; font-size: 14px; outline: none; background: var(--surface-2); }
   .v-footer button { background: var(--pine); color: #FFFFFF; border: none; padding: 11px 19px; border-radius: 20px; cursor: pointer; box-shadow: var(--primary-shadow); }
@@ -41,6 +56,11 @@
     <h2 id="vName">客户对话</h2>
     <p id="vMeta">客户端 · 与持牌代理 Jojo 对话</p>
   </div>
+  <div class="v-agent" id="vAgent"></div>
+  <div class="v-browse-bar">
+    <button id="vBrowseBtn" type="button">浏览在盘房源</button>
+  </div>
+  <div class="v-browse" id="vBrowse"></div>
   <div class="v-stream" id="vStream"></div>
   <div class="v-footer">
     <input type="text" id="vInput" placeholder="Type your message / 输入消息" />
@@ -49,20 +69,37 @@
 </div>
 
 <script type="module">
-  import { initStore, subscribe, getState, receiveVisitorMessage } from "./src/store/store.js";
+  import { initStore, subscribe, getState, receiveVisitorMessage, searchPublicProperties, listDistricts } from "./src/store/store.js";
   import { createPersistAdapter } from "./src/persist/localStorage.js";
-  import { escapeHtml, formatTime } from "./src/ui/escape.js";
+  import { escapeHtml, formatTime, formatPrice } from "./src/ui/escape.js";
   import { languageLabel } from "./src/services/language.js";
   import { initTheme } from "./src/services/theme.js";
+  import { AGENT_PROFILE } from "./src/data/agent.js";
+  import { costBreakdown } from "./src/services/pricing.js";
 
   const params = new URLSearchParams(location.search);
   const threadId = params.get("thread");
 
   const $ = (id) => document.getElementById(id);
 
+  // 会话状态对客户的友好标签（内部状态不外泄）
+  const STATUS_CLIENT = {
+    new: "已收到",
+    triaged: "代理跟进中",
+    pendingHuman: "持牌代理核实中",
+    sent: "已回复 · 已推荐",
+    archived: "已归档"
+  };
+
+  const browse = { open: false, district: "", roomType: "", maxPrice: "" };
+
   function currentThread() {
     const { threads } = getState();
     return threads.find(t => t.id === threadId) || threads[0];
+  }
+
+  function propertyById(id) {
+    return getState().properties.find(p => p.id === id);
   }
 
   // 客户端视角：代理消息优先展示译文（translatedText），无译文则展示原文
@@ -71,28 +108,115 @@
     return m.text || "";
   }
 
+  function pricingHtml(p) {
+    const c = costBreakdown(p);
+    const lines = [c.rent, c.deposit, c.agencyFee, ...c.pending.map(x => `${x}：待确认`)];
+    return `<div class="price-breakdown">${lines.map(x => `<div class="price-line">${escapeHtml(x)}</div>`).join("")}</div>`;
+  }
+
+  function propertySummaryHtml(p) {
+    if (!p) return "";
+    const area = p.areaSqft ? `${p.areaSqft} 呎` : "面积待业主确认";
+    const elevator = p.elevator ? `电梯${escapeHtml(p.elevator)}` : "电梯待确认";
+    return `
+      <div class="v-prop-sub">${escapeHtml(p.roomType)} · ${escapeHtml(area)} · ${elevator}</div>
+      ${p.amenities ? `<div class="v-prop-sub">配套：${escapeHtml(p.amenities)}</div>` : ""}
+      ${pricingHtml(p)}`;
+  }
+
   function cardHtml(m) {
     if (m.card?.type === "estate") {
       const groups = m.card.amenitySummary || [];
-      const groupsHtml = groups.map(g =>
-        `<div class="v-amenity"><strong>${escapeHtml(g.label)}</strong>：${(g.items || []).map(escapeHtml).join("、")}</div>`
-      ).join("");
-      const mapHtml = m.card.mapLink
-        ? `<div class="v-amenity"><a href="${escapeHtml(m.card.mapLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">查看地图位置（外链占位）↗</a></div>`
+      const groupsHtml = groups.map(g => {
+        const poi = g.poiUrl
+          ? ` <a href="${escapeHtml(g.poiUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">地图搜周边 ↗</a>`
+          : "";
+        return `<div class="v-amenity"><strong>${escapeHtml(g.label)}</strong>：${(g.items || []).map(escapeHtml).join("、")}${poi}</div>`;
+      }).join("");
+      const mapFrame = m.card.mapEmbed
+        ? `<iframe class="v-map" src="${escapeHtml(m.card.mapEmbed)}" title="区域位置示意" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups"></iframe><div class="map-fallback">地图需联网加载；若未显示，可点下方链接在新窗口查看。</div>`
         : "";
-      return `<div class="v-card"><strong>周边画像与生活配套</strong>${groupsHtml}${mapHtml}</div>`;
+      const mapHtml = m.card.mapLink
+        ? `<div class="v-amenity"><a href="${escapeHtml(m.card.mapLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--pine)">在大图中查看 / 检索周边 ↗</a></div>`
+        : "";
+      return `<div class="v-card"><strong>周边画像、地图与生活配套</strong>${mapFrame}${groupsHtml}${mapHtml}</div>`;
     }
     if (m.card?.type === "property") {
-      return `<div class="v-card"><strong>在盘物业</strong><div>${escapeHtml(m.text || "")}</div></div>`;
+      const p = propertyById(m.card.propertyId);
+      if (!p) return `<div class="v-card"><strong>在盘物业</strong><div>${escapeHtml(m.text || "")}</div></div>`;
+      return `<div class="v-card"><strong>${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}</strong>${propertySummaryHtml(p)}</div>`;
     }
     return "";
+  }
+
+  function renderAgent() {
+    const langs = AGENT_PROFILE.languages.map(l => `<span class="v-lang-chip">${escapeHtml(l)}</span>`).join("");
+    $("vAgent").innerHTML = `
+      <div class="v-agent-name">${escapeHtml(AGENT_PROFILE.name)} · ${escapeHtml(AGENT_PROFILE.role)}</div>
+      <div class="v-agent-meta">${escapeHtml(AGENT_PROFILE.licenseNo)}</div>
+      <div class="v-lang-chips">${langs}</div>
+      <div class="v-agent-note">${escapeHtml(AGENT_PROFILE.note)}</div>`;
+  }
+
+  function renderBrowse() {
+    const box = $("vBrowse");
+    const districts = listDistricts();
+    const list = searchPublicProperties({
+      district: browse.district,
+      roomType: browse.roomType,
+      maxPrice: browse.maxPrice
+    });
+    const filters = `
+      <div class="v-filters">
+        <select id="vDistrict"><option value="">全部地段</option>${districts.map(d => `<option value="${escapeHtml(d)}" ${browse.district === d ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")}</select>
+        <select id="vRoom">
+          <option value="">全部户型</option>
+          <option value="suite" ${browse.roomType === "suite" ? "selected" : ""}>套房 / 分间套房</option>
+          <option value="studio" ${browse.roomType === "studio" ? "selected" : ""}>开放 studio</option>
+          <option value="two" ${browse.roomType === "two" ? "selected" : ""}>两房 / 一房</option>
+        </select>
+        <select id="vMax">
+          <option value="">租金不限</option>
+          <option value="6000" ${browse.maxPrice === "6000" ? "selected" : ""}>≤ HK$6,000</option>
+          <option value="8000" ${browse.maxPrice === "8000" ? "selected" : ""}>≤ HK$8,000</option>
+          <option value="10000" ${browse.maxPrice === "10000" ? "selected" : ""}>≤ HK$10,000</option>
+        </select>
+      </div>`;
+    const cards = list.map(p => `
+      <div class="v-prop">
+        <div class="v-prop-title">${escapeHtml(p.district)} · ${escapeHtml(p.building)}</div>
+        <div class="v-prop-sub">${escapeHtml(p.unit)} · ${escapeHtml(p.roomType)} · ${formatPrice(p)}</div>
+        <div class="v-prop-sub">${p.areaSqft ? `${p.areaSqft} 呎` : "面积待业主确认"}${p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : ""}</div>
+        <button type="button" class="v-prop-btn" data-pid="${p.id}">咨询这套</button>
+      </div>`).join("") || `<div class="v-prop-sub">暂无符合条件的在盘房源</div>`;
+    box.innerHTML = `${filters}<div style="display:flex;flex-direction:column;gap:10px">${cards}</div>`;
+    $("vDistrict").onchange = e => { browse.district = e.target.value; renderBrowse(); };
+    $("vRoom").onchange = e => { browse.roomType = e.target.value; renderBrowse(); };
+    $("vMax").onchange = e => { browse.maxPrice = e.target.value; renderBrowse(); };
+    box.querySelectorAll(".v-prop-btn").forEach(btn => {
+      btn.onclick = () => inquireProperty(btn.dataset.pid);
+    });
+  }
+
+  async function inquireProperty(pid) {
+    const p = propertyById(pid);
+    if (!p) return;
+    const t = currentThread();
+    const msg = `你好，我想了解 ${p.district} ${p.building} ${p.unit} 这套（${formatPrice(p)}），方便安排看房吗？`;
+    browse.open = false;
+    $("vBrowse").classList.remove("open");
+    $("vBrowseBtn").textContent = "浏览在盘房源";
+    await receiveVisitorMessage(t.id, msg);
+    render();
   }
 
   function render() {
     const t = currentThread();
     if (!t) return;
+    renderAgent();
+    const statusLabel = STATUS_CLIENT[t.status] || t.status;
     $("vName").textContent = t.customerName;
-    $("vMeta").textContent = `客户端 · 客户语言：${languageLabel(t.language)}`;
+    $("vMeta").innerHTML = `客户端 · ${languageLabel(t.language)}<span class="v-status-pill">${escapeHtml(statusLabel)}</span>`;
 
     $("vStream").innerHTML = t.messages.map(m => {
       const side = m.role === "visitor" ? "visitor" : "agent";
@@ -122,6 +246,12 @@
   subscribe(render);
   $("vSend").addEventListener("click", send);
   $("vInput").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+  $("vBrowseBtn").addEventListener("click", () => {
+    browse.open = !browse.open;
+    $("vBrowse").classList.toggle("open", browse.open);
+    $("vBrowseBtn").textContent = browse.open ? "收起房源列表" : "浏览在盘房源";
+    if (browse.open) renderBrowse();
+  });
   render();
 </script>
 </body>

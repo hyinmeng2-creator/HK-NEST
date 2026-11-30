@@ -13,6 +13,7 @@ export const seedEstateProfiles = [
     shortLabel: "铜锣湾",
     overall: 4.5,
     draft: true,
+    coords: { lat: 22.2807, lng: 114.1859 },
     metrics: {
       transport: { score: 4.8, detail: "铜锣湾站步行约3分钟" },
       education: { score: 4.1, detail: "邻近多间院校，留学生集中" },
@@ -34,6 +35,7 @@ export const seedEstateProfiles = [
     shortLabel: "旺角",
     overall: 4.2,
     draft: true,
+    coords: { lat: 22.3193, lng: 114.1694 },
     metrics: {
       transport: { score: 4.6, detail: "旺角站 / 太子站接驳" },
       education: { score: 4.0, detail: "邻近学校与进修中心" },
@@ -55,6 +57,7 @@ export const seedEstateProfiles = [
     shortLabel: "太子",
     overall: 3.9,
     draft: true,
+    coords: { lat: 22.3255, lng: 114.1669 },
     metrics: {
       transport: { score: 4.3, detail: "太子站步行可达" },
       education: { score: 3.9, detail: "邻近校网与补习集中地" },
@@ -76,6 +79,7 @@ export const seedEstateProfiles = [
     shortLabel: "尖沙咀",
     overall: 4.4,
     draft: true,
+    coords: { lat: 22.2979, lng: 114.1729 },
     metrics: {
       transport: { score: 4.7, detail: "尖沙咀站 / 柯士甸站" },
       education: { score: 3.8, detail: "邻近院校与语言中心" },

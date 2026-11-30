@@ -21,7 +21,7 @@
 
 <script type="module">
   import { initStore, getState, confirmSend, pushProperty, pushEstateProfile, addPropertyFromCoop,
-    setStockFilter, setSearchCriteria, resetSearch, listProperties,
+    setStockFilter, setSearchCriteria, resetSearch, listProperties, searchPublicProperties, listDistricts,
     receiveVisitorMessage, sendAgentMessage, flagMessage, _resetForTest } from "./src/store/store.js";
   import { assessMessage } from "./src/compliance/rules.js";
   import { checkAutoReply } from "./src/compliance/quality.js";
@@ -29,6 +29,8 @@
   import { translateText } from "./src/services/translator.js";
   import { escapeHtml } from "./src/ui/escape.js";
   import { createPersistAdapter } from "./src/persist/localStorage.js";
+  import { costBreakdown } from "./src/services/pricing.js";
+  import { AGENT_PROFILE } from "./src/data/agent.js";
 
   initStore(createPersistAdapter("hk-nest-test-v1"));
 
@@ -365,6 +367,54 @@
       const keys = (p.amenities || []).map(a => a.key);
       need.forEach(k => assert(keys.includes(k), `${p.district} 缺配套分类 ${k}`));
     }
+  });
+
+  test("R26", "旧版本存档被作废并补齐检索空字段", () => {
+    const stale = { threads: [], properties: [], filters: { search: { keyword: undefined, district: undefined } } };
+    initStore({ load: () => stale, save() {}, clear() {} });
+    const s = getState();
+    assert(s.version === 2, "应升级到当前状态版本");
+    assert(Array.isArray(s.properties) && s.properties.length === 16, "旧存档无效时应回退种子房源");
+    assert(s.filters.search.keyword === "", "关键词不应为 undefined");
+    assert(s.filters.search.minPrice === "", "价位空字段应补齐为空字符串");
+    _resetForTest();
+  });
+
+  test("R27", "画像带区域坐标，推送卡片含地图嵌入与分类 POI 链接", async () => {
+    _resetForTest();
+    const { estates } = getState();
+    estates.forEach(p => assert(p.coords && p.coords.lat && p.coords.lng, `${p.district} 缺区域坐标`));
+    const res = await pushEstateProfile("t1", "旺角");
+    assert(res.ok, "推送成功");
+    assert(res.message.card.mapEmbed.includes("openstreetmap.org"), "应含嵌入地图地址");
+    assert(res.message.card.mapLink.includes("openstreetmap.org"), "应含大图检索链接");
+    assert(res.message.card.amenitySummary.every(g => g.poiUrl && g.poiUrl.includes("openstreetmap.org")), "每个配套分类应有 POI 检索链接");
+  });
+
+  test("R28", "客户端公开浏览只返回在盘房源并支持地段筛选", () => {
+    _resetForTest();
+    const all = searchPublicProperties();
+    assert(all.length === 15, "公开浏览应只见 15 套在盘");
+    assert(all.every(p => p.status === "active"), "不应出现成交 / 预订房源");
+    const filtered = searchPublicProperties({ district: "旺角" });
+    assert(filtered.length > 0 && filtered.every(p => p.district.includes("旺角")), "地段筛选生效");
+    assert(listDistricts().length >= 4, "地段下拉应有多区域");
+  });
+
+  test("R29", "费用拆解：可估算项标注估算，缺失项标待确认", () => {
+    const p = getState().properties.find(x => x.price);
+    const c = costBreakdown(p);
+    assert(/月/.test(c.rent), "含月租");
+    assert(c.deposit.includes("估算"), "押金须标注估算");
+    assert(c.agencyFee.includes("估算"), "佣金须标注估算");
+    assert(c.pending.includes("管理费 / 差饷") && c.pending.includes("水电 / 网络费") && c.pending.includes("宠物 / 吸烟 / 合租规则"), "缺失项列入待确认");
+  });
+
+  test("R30", "代理身份卡字段齐全且牌照为明确占位", () => {
+    assert(AGENT_PROFILE.name && AGENT_PROFILE.role, "含姓名与角色");
+    assert(/待补充/.test(AGENT_PROFILE.licenseNo), "牌照号须显式标为占位待补");
+    assert(Array.isArray(AGENT_PROFILE.languages) && AGENT_PROFILE.languages.length >= 2, "含多语言");
+    assert(/持牌代理/.test(AGENT_PROFILE.note) && /人工/.test(AGENT_PROFILE.note), "说明 AI 草稿经代理核对与人工兜底");
   });
 
   for (const c of cases) {

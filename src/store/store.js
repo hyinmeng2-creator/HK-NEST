@@ -6,14 +6,19 @@ import { seedThreads, seedProperties, seedEstateProfiles, seedAuditLog } from ".
 import { checkAutoReply } from "../compliance/quality.js";
 import { detectLanguage } from "../services/language.js";
 import { parseCoopListing } from "../services/coopParser.js";
+import { embedMapUrl, externalMapUrl, poiSearchUrl } from "../services/map.js";
 import { getAdapters } from "../config.js";
 
 let state = null;
 let persist = null;
 const listeners = [];
 
+// 状态结构版本：schema 变更时递增；旧版本本地存档直接作废回种子数据，避免字段缺失出现 undefined。
+const STATE_VERSION = 2;
+
 function freshState() {
   return {
+    version: STATE_VERSION,
     threads: structuredClone(seedThreads),
     properties: structuredClone(seedProperties),
     estates: structuredClone(seedEstateProfiles),
@@ -26,9 +31,28 @@ function freshState() {
   };
 }
 
+// 读取本地存档：版本不符或缺关键数组则回种子数据；同版本也补齐检索条件空字段，防止 undefined 进控件。
+function loadState(loaded) {
+  const base = freshState();
+  if (!loaded || loaded.version !== STATE_VERSION || !Array.isArray(loaded.threads) || !Array.isArray(loaded.properties)) {
+    return base;
+  }
+  const search = { ...base.filters.search, ...(loaded.filters?.search || {}) };
+  for (const k of Object.keys(search)) if (search[k] == null) search[k] = "";
+  return {
+    ...base,
+    ...loaded,
+    filters: {
+      thread: loaded.filters?.thread || "all",
+      stock: loaded.filters?.stock || "active",
+      search
+    }
+  };
+}
+
 export function initStore(persistAdapter) {
   persist = persistAdapter;
-  state = persist && persist.load() ? persist.load() : freshState();
+  state = loadState(persist ? persist.load() : null);
   emit();
 }
 
@@ -118,7 +142,9 @@ export function isClosedStatus(status) {
 
 /** 更新房源检索条件（地段 / 价位 / 户型 / 关键词）；条件经 PropertyPort 适配器匹配。 */
 export function setSearchCriteria(partial) {
-  state.filters.search = { ...state.filters.search, ...partial };
+  const next = { ...state.filters.search, ...partial };
+  for (const k of Object.keys(next)) if (next[k] == null) next[k] = "";
+  state.filters.search = next;
   persistSave();
   emit();
 }
@@ -133,6 +159,11 @@ export function resetSearch() {
 
 export function listProperties() {
   return getAdapters().property.search(state.filters, state.properties) || state.properties;
+}
+
+/** 客户端公开浏览：只返回在盘房源，按传入条件检索，不改动工作台筛选状态。 */
+export function searchPublicProperties(criteria = {}) {
+  return getAdapters().property.search({ stock: "active", search: criteria }, state.properties) || [];
 }
 
 /** 检索可用地段（下拉选项来源），不随当前筛选结果收窄。 */
@@ -354,19 +385,20 @@ export async function pushEstateProfile(threadId, districtName) {
   const amenitySummary = (profile.amenities || []).map(a => ({
     key: a.key,
     label: a.label,
-    items: (a.items || []).slice(0, 3)
+    items: (a.items || []).slice(0, 3),
+    poiUrl: poiSearchUrl(profile, a.key)
   }));
-  // 地图外链为演示占位：按区域名跳转 OpenStreetMap 检索；真实坐标 / 步行路线留待 POI 适配器接入
-  const mapLink = profile.mapLink ||
-    `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${profile.shortLabel || profile.district}, Hong Kong`)}`;
+  // 地图为区域中心近似坐标的 OSM 嵌入；真实楼盘坐标、POI 详情与步行距离留待 MapPort 适配器接入
+  const mapEmbed = embedMapUrl(profile);
+  const mapLink = externalMapUrl(profile);
 
   const message = {
     id: nextId("m"),
     role: "agent",
-    text: `已推送「${districtName}」周边画像与生活配套`,
+    text: `已推送「${districtName}」周边画像、地图与生活配套`,
     timestamp: new Date().toISOString(),
     source: "human",
-    card: { type: "estate", estate: districtName, amenitySummary, mapLink },
+    card: { type: "estate", estate: districtName, amenitySummary, mapEmbed, mapLink },
     reviewStatus: "none"
   };
   thread.messages.push(message);

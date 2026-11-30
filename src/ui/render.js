@@ -2,6 +2,8 @@
 import { getState, isClosedStatus, getReviewQueue, listProperties, listDistricts, findEstateProfile } from "../store/store.js";
 import { escapeHtml, formatTime, formatPrice } from "./escape.js";
 import { languageLabel } from "../services/language.js";
+import { embedMapUrl, externalMapUrl, poiSearchUrl } from "../services/map.js";
+import { costBreakdown } from "../services/pricing.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -77,21 +79,44 @@ export function renderThreadList() {
 
 // ---------- 中间对话流 ----------
 
-function amenityGroupsHtml(groups) {
+function amenityGroupsHtml(groups, profile) {
   if (!Array.isArray(groups) || !groups.length) return "";
-  return groups.map(g => `
+  return groups.map(g => {
+    const poi = g.poiUrl || (profile ? poiSearchUrl(profile, g.key) : "");
+    const link = poi ? `<a class="amenity-poi" href="${escapeHtml(poi)}" target="_blank" rel="noopener noreferrer">地图搜周边 ↗</a>` : "";
+    return `
     <div class="amenity-group">
-      <div class="amenity-label">${escapeHtml(g.label)}</div>
+      <div class="amenity-label">${escapeHtml(g.label)} ${link}</div>
       <div class="amenity-items">${(g.items || []).map(i => `<span class="amenity-item">${escapeHtml(i)}</span>`).join("")}</div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
+}
+
+function mapFrameHtml(embed, link) {
+  if (!embed) {
+    return link ? `<a class="amenity-map" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">查看地图位置 ↗</a>` : "";
+  }
+  return `
+    <div class="estate-map">
+      <iframe src="${escapeHtml(embed)}" title="区域位置示意（区域中心近似坐标）" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-popups"></iframe>
+      <div class="map-fallback">地图需联网加载；若未显示，可点下方链接在新窗口查看周边。</div>
+      <a class="amenity-map" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer">在大图中查看 / 检索周边 ↗</a>
+    </div>`;
+}
+
+function pricingLinesHtml(p) {
+  const c = costBreakdown(p);
+  const lines = [c.rent, c.deposit, c.agencyFee, ...c.pending.map(x => `${x}：待确认`)];
+  return `<div class="price-breakdown">${lines.map(x => `<div class="price-line">${escapeHtml(x)}</div>`).join("")}</div>`;
 }
 
 function propertyCardHtml(p) {
   if (!p) return "房源资料缺失";
-  const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待补";
+  const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待业主确认";
   const elevator = p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : "";
   return `${escapeHtml(p.district)} · ${escapeHtml(p.building)} ${escapeHtml(p.unit)}<br/>` +
-    `${escapeHtml(p.roomType)} · ${formatPrice(p)} · ${area}${elevator}`;
+    `${escapeHtml(p.roomType)} · ${formatPrice(p)} · ${area}${elevator}` +
+    pricingLinesHtml(p);
 }
 
 function deliveryTag(m) {
@@ -132,12 +157,13 @@ function messageBubble(t, m) {
     const profile = findEstateProfile(m.card.estate);
     const detail = profile ? `综合 ${profile.overall} · 交通 ${profile.metrics.transport.score} · 采购 ${profile.metrics.shopping.score}` : "";
     const groups = m.card.amenitySummary || (profile?.amenities || []);
-    const mapLink = m.card.mapLink || (profile ? `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${profile.shortLabel || profile.district}, Hong Kong`)}` : "");
-    const mapHtml = mapLink ? `<a class="amenity-map" href="${escapeHtml(mapLink)}" target="_blank" rel="noopener noreferrer">查看地图位置（外链占位）↗</a>` : "";
+    const mapEmbed = m.card.mapEmbed || (profile ? embedMapUrl(profile) : "");
+    const mapLink = m.card.mapLink || (profile ? externalMapUrl(profile) : "");
+    const mapHtml = mapFrameHtml(mapEmbed, mapLink);
     return `
       <div class="chat-msg-row agent-row">
         ${avatarHtml("Jojo", "thread-avatar sm")}
-        <div class="msg-card"><strong>已推送「${escapeHtml(m.card.estate)}」周边画像与生活配套</strong><br/>${escapeHtml(detail)}<div class="amenity-group-list">${amenityGroupsHtml(groups)}</div>${mapHtml}${deliveryTag(m)}</div>
+        <div class="msg-card"><strong>已推送「${escapeHtml(m.card.estate)}」周边画像、地图与生活配套</strong><br/>${escapeHtml(detail)}${mapHtml}<div class="amenity-group-list">${amenityGroupsHtml(groups, profile)}</div>${deliveryTag(m)}</div>
       </div>`;
   }
   const isVisitor = m.role === "visitor";
@@ -204,17 +230,17 @@ export function renderProperties() {
   if (districtSel) {
     districtSel.innerHTML = `<option value="">全部地段</option>` +
       listDistricts().map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-    districtSel.value = filters.search.district;
+    districtSel.value = filters.search.district ?? "";
   }
-  const kw = $("searchKeyword"); if (kw) kw.value = filters.search.keyword;
-  const room = $("searchRoomType"); if (room) room.value = filters.search.roomType;
-  const min = $("searchMinPrice"); if (min) min.value = filters.search.minPrice;
-  const max = $("searchMaxPrice"); if (max) max.value = filters.search.maxPrice;
+  const kw = $("searchKeyword"); if (kw) kw.value = filters.search.keyword ?? "";
+  const room = $("searchRoomType"); if (room) room.value = filters.search.roomType ?? "";
+  const min = $("searchMinPrice"); if (min) min.value = filters.search.minPrice ?? "";
+  const max = $("searchMaxPrice"); if (max) max.value = filters.search.maxPrice ?? "";
   const count = $("propCount"); if (count) count.textContent = `共 ${list.length} 套符合条件`;
 
   $("propertyList").innerHTML = list.map(p => {
     const closed = isClosedStatus(p.status);
-    const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待补";
+    const area = p.areaSqft ? `${p.areaSqft}呎` : "面积待业主确认";
     const elevator = p.elevator ? ` · 电梯${escapeHtml(p.elevator)}` : "";
     const action = closed
       ? `<span class="prop-status-closed">${escapeHtml(STATUS_LABEL[p.status] || p.status)}</span>`
@@ -257,8 +283,10 @@ export function renderEstate() {
   };
 
   const draftTag = profile.draft ? '<span class="draft-tag">简版初稿 · 待校正</span>' : "";
+  const mapHtml = mapFrameHtml(embedMapUrl(profile), externalMapUrl(profile));
   $("estateProfile").innerHTML = `
     <div class="estate-sub-title">${escapeHtml(profile.shortLabel || profile.district)} · 综合 ${profile.overall} ${draftTag}</div>
+    ${mapHtml}
     <div class="metric-group">
       ${metric("transport", "交通通勤")}
       ${metric("education", "教育校网")}
@@ -266,8 +294,7 @@ export function renderEstate() {
       ${metric("leisure", "康体休闲")}
       ${metric("living", "居住氛围")}
     </div>
-    <div class="amenity-group-list">${amenityGroupsHtml(profile.amenities)}</div>
-    <a class="amenity-map" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(`${profile.shortLabel || profile.district}, Hong Kong`)}" target="_blank" rel="noopener noreferrer">查看地图位置（外链占位 · 待接真实地图 API）↗</a>`;
+    <div class="amenity-group-list">${amenityGroupsHtml(profile.amenities, profile)}</div>`;
   $("estateProfile").dataset.estate = profile.district;
 }
 

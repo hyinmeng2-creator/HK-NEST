@@ -20,7 +20,10 @@ Branch state: pure front-end, no server; `USE_REAL_ADAPTERS = false` (all extern
 | v0.12 | 2026-12-02 | Translation craft layer | Domain termbase (TB) with categories, approved phrase memory, segment status tags (term / phrase / unresolved) and MQM-lite translation QA; workbench shows matched term chips and unresolved issues; translation design note added. | R22–R23 translation tests; 37 cases all green. |
 | v0.13 | 2026-12-02 | Area amenities and map placeholder | Each area profile carries six amenity groups (MTR, schools/school net, markets/malls, fitness/leisure, dining, medical); pushed profile card and client page render the amenity summary; an external OpenStreetMap search link is attached as a map placeholder. POI names and distances remain draft pending real POI/map adapter. | R24–R25 amenity tests; 39 cases all green. |
 | v0.14 | 2026-12-02 | Distinct visual themes | Rebuilt the four palettes into clearly separated styles: classic deep-green/brass, luxury navy/gold, vibrant coral/teal, bright sky-blue/white; visitor stream and button shadows now read theme variables; legacy saved theme ids migrate to the new ids. | Four themes screenshot-checked in headless browser; 39 cases still green. |
-| MVP-1 | 2026-12-02 | Submission build | Final clean package; 39 acceptance + regression tests all green; README, deployment guide, reflection report, version log, translation design note and GenAI interaction log bundled. | `tests.html` 39/39 passed; independent static-server smoke run. |
+| v0.15 | 2026-12-02 | Stale saved-state fix | Browsers that had visited an earlier build kept an old localStorage archive; the new code read missing search fields as `undefined`, showing an undefined keyword box and a narrowed one-result list. Added a state schema version check: outdated or malformed archives are discarded back to seed data; search fields are normalised to empty strings; render controls guard against null values. | R26 stale-archive migration test; stale-state scenario reproduced and fixed in headless browser; 40 cases all green. |
+| v0.16 | 2026-12-02 | Map-centric area profile | Added district-centre coordinates and an embedded OpenStreetMap frame to the profile panel and pushed card; each amenity category carries an OSM POI search link (school, hospital, mall, gym, dining, transport); a fallback link remains if the map cannot load. Coordinates are district-level approximations; property-level POI, distances and routing stay reserved for the MapPort adapter. | R27 map/coords/POI-link test; headless check of panel, pushed card and client page; 41 cases all green. |
+| v0.17 | 2026-12-02 | Client-side trust and browse | From the client and examiner perspective: added an agent identity trust card on the visitor page (name, EAA role, license placeholder, supported languages, note that AI drafts are checked by a licensed agent with human fallback); mapped internal thread statuses to client-friendly labels; added a public active-listing browse panel with district / flat-type / max-rent filters and a "enquire about this flat" action that writes the listing back into the thread; enriched client property cards with flat type, size, lift, amenities and a shared fee breakdown (rent, estimated 2-month deposit, estimated half-month agency fee; management fee, utilities and pet/smoking/co-tenant rules marked pending); unknown size wording unified to "size pending owner confirmation". | R28 public browse active-only + district filter, R29 fee breakdown estimate/pending labels, R30 identity card fields; headless browser smoke of identity card, 15 active listings, filter and enquire action; 44 cases all green. |
+| MVP-1 | 2026-12-02 | Submission build | Final clean package; 44 acceptance + regression tests all green; README, deployment guide, reflection report, version log, translation design note and GenAI interaction log bundled. | `tests.html` 44/44 passed; independent static-server smoke run. |
 
 ## Test count history
 
@@ -32,11 +35,15 @@ Branch state: pure front-end, no server; `USE_REAL_ADAPTERS = false` (all extern
 | After search filters | 35 |
 | After translation termbase / QA layer | 37 |
 | After amenity groups and map placeholder | 39 |
+| After stale saved-state migration fix | 40 |
+| After map embed and POI search links | 41 |
+| After client trust card, browse list and fee breakdown | 44 |
 
 ## Known carried-over gaps (not fixed in MVP-1)
 
 - r1 area size missing in the source data; four area-profile scores still draft.
-- Listing photos and videos were not extracted from the source sheets.
+- Listing photos, videos and floor plans were not extracted from the source sheets.
+- Agent EAA license number is an explicit placeholder pending real licensed-agent details; deposit and agency fee are common-practice estimates, while management fee, utilities and pet/smoking/co-tenant rules are pending owner confirmation.
 - Workbench UI copy is Chinese only; UI language switching is a future item.
-- No backend database, login permission or real-time channel connection.
-- Amenity POI names, school-net numbers and distances are draft; map is an external search placeholder, not a coordinate-level embedded map. Real POI/map API is reserved for the next adapter.
+- No backend database, login permission or real-time channel connection; no online viewing-slot booking or route/commute estimate on the client side.
+- Amenity POI names, school-net numbers and distances are draft; map is a district-centre approximation with OSM search links, not a property-level coordinate map. Real POI/map API is reserved for the next adapter.
