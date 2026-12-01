@@ -10,12 +10,9 @@
         .chat-header { background-color: #075e54; color: white; padding: 15px; font-weight: bold; display: flex; align-items: center; }
         .chat-header img { width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; background: #fff; }
         .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        
-        .msg { max-width: 85%; padding: 10px 15px; border-radius: 10px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; }
+        .msg { max-width: 85%; padding: 10px 15px; border-radius: 10px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
         .msg-in { background-color: white; align-self: flex-start; border-top-left-radius: 0; }
         .msg-out { background-color: #dcf8c6; align-self: flex-end; border-top-right-radius: 0; }
-        
-        /* 房源卡片样式 */
         .property-card { background-color: white; border-radius: 10px; width: 90%; align-self: flex-start; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-top-left-radius: 0; margin: 5px 0; }
         .card-header { background-color: #f0f2f5; padding: 12px; border-bottom: 1px solid #ddd; font-weight: bold; color: #075e54; font-size: 15px; }
         .card-body { padding: 15px; font-size: 14px; color: #333; }
@@ -27,53 +24,40 @@
     </style>
 </head>
 <body>
-
 <div class="chat-container">
     <div class="chat-header">
         <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=JojoAgent&backgroundColor=b6e3f4" alt="Agent">
-        <div>
-            <div>Jojo (持牌代理)</div>
-            <div style="font-size: 12px; font-weight: normal; opacity: 0.8;">在線</div>
-        </div>
+        <div><div>Jojo (持牌代理)</div><div style="font-size: 12px; font-weight: normal; opacity: 0.8;">在線</div></div>
     </div>
-    
     <div class="chat-box" id="chatBox">
         <div class="msg msg-in">你好！我是 HK-NEST 智能代理。請問有什麼可以幫您？<br><span style="font-size:12px; color:#888;">(請在工作台點擊「發送房源」)</span></div>
     </div>
 </div>
-
 <script>
     const chatBox = document.getElementById('chatBox');
     const bc = new BroadcastChannel('hk_nest_channel');
-
     bc.onmessage = function(event) {
-        const data = event.data;
-        if (data.type === 'PROPERTY_CARD') {
-            renderPropertyCard(data.listing, data.profile);
-        }
+        if (event.data.type === 'PROPERTY_CARD') renderPropertyCard(event.data.listing, event.data.profile);
     };
-
     function renderPropertyCard(listing, profile) {
         const tagsHTML = listing.tags ? listing.tags.map(t => `<span class="tag">${t}</span>`).join('') : '';
         const cardHTML = `
             <div class="property-card">
-                <div class="card-header">📍 ${listing.district} · ${listing.estate}</div>
+                <div class="card-header">📍 ${listing.district} · ${listing.building} ${listing.unit}</div>
                 <div class="card-body">
-                    <p><strong>戶型:</strong> ${listing.layout} | <strong>面積:</strong> ${listing.area}</p>
-                    <p><strong>租金:</strong> <span style="color:#d9534f; font-weight:bold; font-size:16px;">HK$ ${listing.rent.toLocaleString()}</span> /月</p>
+                    <p><strong>戶型:</strong> ${listing.roomType} | <strong>面積:</strong> ${listing.areaSqft || 'N/A'} 呎</p>
+                    <p><strong>租金:</strong> <span style="color:#d9534f; font-weight:bold; font-size:16px;">HK$ ${listing.price.toLocaleString()}</span> /月</p>
                     <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
-                    <p><strong>🚇 交通:</strong> ${profile.metrics.transport.detail}</p>
-                    <p><strong>🏫 教育:</strong> ${profile.metrics.education.detail}</p>
-                    <p><strong>🛒 購物:</strong> ${profile.metrics.shopping.detail}</p>
+                    <p><strong>🚇 交通:</strong> ${profile ? profile.metrics.transport.detail : '交通便利'}</p>
+                    <p><strong>🏫 教育:</strong> ${profile ? profile.metrics.education.detail : '校網資源豐富'}</p>
+                    <p><strong>🛒 購物:</strong> ${profile ? profile.metrics.shopping.detail : '生活配套成熟'}</p>
                     <div class="card-tags">${tagsHTML}</div>
                 </div>
                 <div class="card-footer">📸 實景圖及視頻請直接回覆索取，我將盡快為您安排睇樓。</div>
-            </div>
-        `;
+            </div>`;
         chatBox.insertAdjacentHTML('beforeend', cardHTML);
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 </script>
-
 </body>
 </html>
