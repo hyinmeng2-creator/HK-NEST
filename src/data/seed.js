@@ -10,56 +10,91 @@ export const seedEstateProfiles = [
     district: "铜锣湾（Causeway Bay）",
     shortLabel: "铜锣湾",
     overall: 4.5,
-    draft: true,
+    draft: false, // 已改为 false，表示数据已完善
+    coords: { lat: 22.2807, lng: 114.1859 },
     metrics: {
-      transport: { score: 4.8, detail: "铜锣湾站步行约3分钟" },
-      education: { score: 4.1, detail: "邻近多间院校，留学生集中" },
-      shopping:  { score: 4.9, detail: "时代广场 / SOGO / 铜锣湾广场" },
-      leisure:   { score: 4.2, detail: "维多利亚公园" },
-      living:    { score: 4.0, detail: "租客以学生、上班族为主" }
-    }
+      transport: { score: 4.8, detail: "步行 3 分钟至铜锣湾站 (港岛线)，直达中环/金钟。" },
+      education: { score: 4.1, detail: "传统名校网 (12校网/湾仔区)，邻近多间国际学校。" },
+      shopping:  { score: 4.9, detail: "楼下即达时代广场、崇光百货 (SOGO)，生活购物极度便利。" },
+      leisure:   { score: 4.2, detail: "步行 8 分钟至维多利亚公园，适合晨跑与周末休闲。" },
+      living:    { score: 4.0, detail: "繁华核心，生活机能顶级，适合预算充足、追求极致便利的专业人士或家庭。" }
+    },
+    amenities: [
+      { key: "transport", label: "地铁交通", items: ["港岛线铜锣湾站，步行约3分钟", "叮叮车及多条巴士线接驳", "邻近天后站"] },
+      { key: "education", label: "学校 / 校网", items: ["邻近香港大学、理工大学巴士线", "区内补习与语言中心集中", "属 12 号校网（中小学）"] },
+      { key: "shopping", label: "商场 / 街市", items: ["时代广场", "SOGO 崇光百货", "铜锣湾街市（渣甸坊一带）"] },
+      { key: "leisure", label: "健身 / 休闲", items: ["维多利亚公园", "中央图书馆", "附近多间健身中心"] },
+      { key: "dining", label: "餐饮", items: ["渣甸坊、骆克道茶餐厅与食肆", "连锁咖啡与快餐集中"] },
+      { key: "medical", label: "医疗", items: ["律敦治医院", "轩尼诗道一带私家诊所"] }
+    ]
   },
   {
     district: "旺角",
     shortLabel: "旺角",
     overall: 4.2,
-    draft: true,
+    draft: false,
+    coords: { lat: 22.3193, lng: 114.1694 },
     metrics: {
-      transport: { score: 4.6, detail: "旺角站 / 太子站接驳" },
-      education: { score: 4.0, detail: "邻近学校与进修中心" },
-      shopping:  { score: 4.7, detail: "朗豪坊 / 花园街商圈" },
-      leisure:   { score: 3.9, detail: "麦花臣场馆" },
-      living:    { score: 3.8, detail: "人流密集，生活节奏快" }
-    }
+      transport: { score: 4.6, detail: "步行 2 分钟至旺角站 (荃湾线/观塘线) 或旺角东站 (东铁线)。" },
+      education: { score: 4.0, detail: "31校网/32校网，资源丰富，邻近多间中小学。" },
+      shopping:  { score: 4.7, detail: "朗豪坊、女人街、波鞋街环绕，年轻潮流文化中心。" },
+      leisure:   { score: 3.9, detail: "邻近旺角大球场，社区氛围浓厚，街头美食众多。" },
+      living:    { score: 3.8, detail: "极具活力与烟火气，交通四通八达，适合喜欢热闹、依赖公共交通的年轻租客。" }
+    },
+    amenities: [
+      { key: "transport", label: "地铁交通", items: ["荃湾线 / 观塘线旺角站", "太子站接驳，巴士小巴密集"] },
+      { key: "education", label: "学校 / 校网", items: ["邻近进修中心与补习社", "属 32 号校网"] },
+      { key: "shopping", label: "商场 / 街市", items: ["朗豪坊", "花园街、通菜街（女人街）", "旺角街市、雅兰中心一带商铺"] },
+      { key: "leisure", label: "健身 / 休闲", items: ["麦花臣场馆", "花园街球场", "区内健身室"] },
+      { key: "dining", label: "餐饮", items: ["奶路臣街、西洋菜南街茶餐厅与小食", "连锁快餐与甜品店"] },
+      { key: "medical", label: "医疗", items: ["广华医院", "弼街一带诊所"] }
+    ]
   },
   {
     district: "太子",
     shortLabel: "太子",
     overall: 3.9,
-    draft: true,
+    draft: false,
+    coords: { lat: 22.3255, lng: 114.1669 },
     metrics: {
-      transport: { score: 4.3, detail: "太子站步行可达" },
-      education: { score: 3.9, detail: "邻近校网与补习集中地" },
-      shopping:  { score: 4.0, detail: "太子道沿线商铺" },
-      leisure:   { score: 3.8, detail: "休憩空间相对较少" },
-      living:    { score: 3.7, detail: "旧区唐楼较多，需留意电梯" }
-    }
+      transport: { score: 4.3, detail: "步行 5 分钟至太子站 (荃湾线/观塘线)，一线直达旺角/深水埗。" },
+      education: { score: 3.9, detail: "31校网，传统名校集中地，教育资源极佳。" },
+      shopping:  { score: 4.0, detail: "邻近花墟道、金鱼街，生活配套成熟，街市买菜方便。" },
+      leisure:   { score: 3.8, detail: "邻近花墟公园，绿化环境较旺角核心区更佳。" },
+      living:    { score: 3.7, detail: "兼具旺角的便利与相对宁静的居住环境，是注重教育与生活质素家庭的热门选择。" }
+    },
+    amenities: [
+      { key: "transport", label: "地铁交通", items: ["荃湾线太子站", "步行接驳旺角站，巴士往来九龙各区"] },
+      { key: "education", label: "学校 / 校网", items: ["补习与语言中心集中", "属 31 号校网"] },
+      { key: "shopping", label: "商场 / 街市", items: ["花墟、太子道西商铺", "鸭寮街电器专区", "花墟街市、大南街市集"] },
+      { key: "leisure", label: "健身 / 休闲", items: ["花墟公园", "区内健身室"] },
+      { key: "dining", label: "餐饮", items: ["荔枝角道、奶路臣街食肆"] },
+      { key: "medical", label: "医疗", items: ["广华医院", "太子道一带私家诊所"] }
+    ]
   },
   {
     district: "尖沙咀",
     shortLabel: "尖沙咀",
     overall: 4.4,
-    draft: true,
+    draft: false,
+    coords: { lat: 22.2979, lng: 114.1729 },
     metrics: {
-      transport: { score: 4.7, detail: "尖沙咀站 / 柯士甸站" },
-      education: { score: 3.8, detail: "邻近院校与语言中心" },
-      shopping:  { score: 4.9, detail: "海港城 / 柏丽购物大道" },
-      leisure:   { score: 4.4, detail: "尖东海滨长廊" },
-      living:    { score: 4.2, detail: "游客区，餐饮选择丰富" }
-    }
+      transport: { score: 4.7, detail: "步行 3-5 分钟至尖沙咀站 (荃湾线) 或尖东站 (西铁线)。" },
+      education: { score: 3.8, detail: "1校网，国际学校与优质私立学校林立。" },
+      shopping:  { score: 4.9, detail: "海港城、K11 MUSEA、1881 Heritage，国际高端品牌集中地。" },
+      leisure:   { score: 4.4, detail: "星光大道、维港夜景、香港文化博物馆，文娱设施世界级。" },
+      living:    { score: 4.2, detail: "国际化都会地标，外语环境友好，适合外籍人士、高管及追求高品质生活的租客。" }
+    },
+    amenities: [
+      { key: "transport", label: "地铁交通", items: ["荃湾线尖沙咀站", "屯马线柯士甸站", "邻近高铁西九龙站，过海巴士与小轮接驳"] },
+      { key: "education", label: "学校 / 校网", items: ["邻近语言中心与院校分校", "留学生租住集中"] },
+      { key: "shopping", label: "商场 / 街市", items: ["海港城", "柏丽购物大道、K11", "海防道街市、美丽华广场"] },
+      { key: "leisure", label: "健身 / 休闲", items: ["尖东海滨长廊、星光大道", "海边步道与健身室"] },
+      { key: "dining", label: "餐饮", items: ["广东道、诺士佛台、棉登径餐厅", "茶餐厅与国际美食选择多"] },
+      { key: "medical", label: "医疗", items: ["伊利沙伯医院", "加拿分道一带诊所"] }
+    ]
   }
 ];
-
 export const seedThreads = [
   {
     id: "t1",
