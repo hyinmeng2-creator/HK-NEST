@@ -349,5 +349,20 @@
 <div class="toast" id="toast"></div>
 
 <script type="module" src="src/main.js"></script>
+<!-- 演示专用：一键打开客户端预览 -->
+<button id="openVisitorBtn" style="position: fixed; top: 10px; right: 10px; z-index: 9999; padding: 10px 15px; background: #25D366; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); font-family: sans-serif;">
+    📱 打开客户端预览
+</button>
+
+<script>
+    document.getElementById('openVisitorBtn').addEventListener('click', function() {
+        // 获取当前页面的 URL，并替换掉文件名，拼接上 visitor.html
+        const currentUrl = window.location.href;
+        const baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
+        const visitorUrl = baseUrl + 'visitor.html';
+        
+        // 打开一个新窗口，设置为手机大小
+        window.open(visitorUrl, 'VisitorPreview', 'width=420,height=850,scrollbars=yes');
+    });
 </body>
 </html>
