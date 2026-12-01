@@ -348,50 +348,162 @@
 
 <div class="toast" id="toast"></div>
 
-<script type="module" src="src/main.js"></script>
-<script>
-(function () {
-  function tryInject() {
-    // ① 用"文字"定位导航栏，不依赖任何 class 名
-    var els = Array.from(document.querySelectorAll('button, a, span, div'));
-    var anchor = els.find(function (el) {
-      var t = (el.textContent || '').trim();
-      return t.indexOf('演示指引') !== -1 && t.length < 10;
-    });
-    if (!anchor) return false;
-
-    // ② 往上找真正的导航栏容器（里面至少有 2 个按钮）
-    var container = anchor.parentElement;
-    while (container && container.querySelectorAll('button').length < 2) {
-      container = container.parentElement;
-    }
-    if (!container) container = anchor.parentElement;
-
-    // ③ 创建新按钮，插到导航栏最左边
-    var btn = document.createElement('button');
-    btn.id = 'openVisitorBtn';
-    btn.textContent = '📱 打开客户端预览';
-    btn.setAttribute('style',
-      'background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:18px;font-weight:bold;cursor:pointer;margin-right:12px;font-size:14px;');
-    btn.addEventListener('click', function () {
-      var base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-      var w = window.open(base + 'visitor.html', 'VisitorPreview', 'width=420,height=850');
-      if (!w || w.closed) window.open(base + 'visitor.html', '_blank');
-    });
-    container.insertBefore(btn, container.firstChild);
-
-    // ④ 顺手把"访客链接"隐藏掉（按你说的，正式用不到）
-    Array.from(container.querySelectorAll('button, a, span')).forEach(function (el) {
-      if ((el.textContent || '').trim() === '访客链接') el.style.display = 'none';
-    });
-    return true;
+<style data-hk>
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:#0e1b18}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#128c7e,#25d366);border-radius:8px;border:2px solid #0e1b18}
+  ::-webkit-scrollbar-thumb:hover{background:#25d366}
+  #hkConsole{position:fixed;left:14px;bottom:14px;z-index:9998;background:#0e1b18;color:#e8f5f0;border:1px solid #1d3a33;border-radius:14px;padding:12px 14px;width:230px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:12px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+  #hkConsole h4{margin:0 0 8px;font-size:12px;letter-spacing:2px;color:#25d366}
+  #hkConsole label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
+  #hkConsole select,#hkConsole input[type=range]{accent-color:#25d366;background:#12241f;color:#e8f5f0;border:1px solid #1d3a33;border-radius:6px;padding:2px 4px;font-size:12px}
+  #hkConsole .row{display:flex;gap:6px;margin-top:8px}
+  #hkConsole button{flex:1;background:#128c7e;color:#fff;border:0;border-radius:8px;padding:6px 0;cursor:pointer;font-size:12px}
+  #hkConsole button:hover{background:#25d366;color:#0e1b18}
+  #hkPicker{position:fixed;right:14px;bottom:70px;z-index:9998;width:320px;max-height:60vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.3);padding:12px;display:none;font:13px/1.5 -apple-system,"PingFang TC",sans-serif}
+  #hkPicker .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  #hkPicker input,#hkPicker select{border:1px solid #d8e5e0;border-radius:8px;padding:5px 6px;font-size:12px;width:100%}
+  #hkPicker .item{border:1px solid #e3efe9;border-radius:10px;padding:8px;margin:6px 0;cursor:pointer}
+  #hkPicker .item:hover{border-color:#25d366;background:#f2fbf7}
+  #hkPicker .item b{color:#075e54}
+  #hkPicker .price{color:#d9534f;font-weight:700}
+  #hkToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#0e1b18;color:#e8f5f0;border:1px solid #25d366;border-radius:10px;padding:8px 14px;font-size:13px;display:none;gap:10px;align-items:center}
+  #hkToast button{background:#25d366;border:0;border-radius:6px;padding:3px 10px;cursor:pointer}
+</style>
+<script data-hk>
+(function(){
+  if(window.__hkBridge){window.__hkBridge();}
+  var BC=('BroadcastChannel' in window)?new BroadcastChannel('hk_nest_channel'):null;
+  var CFG={avatar:'micah',photos:true,lang:'yue',compliance:true,autoReply:true,theme:'paper'};
+  var SENT=[];
+  var BRAND='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#128c7e"/><stop offset="1" stop-color="#25d366"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#g)"/><path d="M24 50 48 30l24 20v22H56V58H40v14H24Z" fill="#fff"/><circle cx="70" cy="30" r="12" fill="#ffd166"/><circle cx="66" cy="30" r="2.4" fill="#0e1b18"/><circle cx="74" cy="30" r="2.4" fill="#0e1b18"/></svg>');
+  function avatarUrl(name){
+    var n=encodeURIComponent(name||'default');
+    var bg='backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf';
+    if(CFG.avatar==='brandless')return 'https://api.dicebear.com/7.x/shapes/svg?seed='+n+'&'+bg;
+    if(CFG.avatar==='initials')return 'https://api.dicebear.com/7.x/initials/svg?seed='+n+'&'+bg+'&fontSize=40';
+    if(CFG.avatar==='bottts')return 'https://api.dicebear.com/7.x/bottts/svg?seed='+n+'&'+bg;
+    return 'https://api.dicebear.com/7.x/micah/svg?seed='+n+'&'+bg;
   }
-
-  // ⑤ 轮询等待 render.js 把导航栏画出来，最多等 10 秒
-  var tries = 0;
-  var timer = setInterval(function () {
-    if (tryInject() || ++tries > 50) clearInterval(timer);
-  }, 200);
+  function polish(root){
+    (root||document).querySelectorAll('img[src*="dicebear"],div.avatar-initials').forEach(function(el){
+      var name=el.alt||el.textContent||'default';
+      var isAgent=/jojo|代理|agent/i.test(name);
+      var want=isAgent?BRAND:avatarUrl(name);
+      var key=CFG.avatar+'|'+name;
+      if(el.dataset.hk===key&&el.tagName==='IMG'&&el.src===want)return;
+      if(el.tagName==='DIV'){
+        var img=document.createElement('img');
+        img.className=el.className.replace('avatar-initials','');
+        img.style.cssText='border-radius:50%;object-fit:cover;background:#fff;width:40px;height:40px';
+        img.alt=name;img.src=want;img.dataset.hk=key;
+        el.replaceWith(img);
+      }else{el.src=want;el.dataset.hk=key;el.style.borderRadius='50%';el.style.objectFit='cover';}
+    });
+  }
+  var raf=0;
+  var obs=new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;polish();ensureNav();});});
+  obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','class']});
+  function ensureNav(){
+    if(document.getElementById('hkOpenVisitor'))return;
+    var els=[].slice.call(document.querySelectorAll('button,a,span,div'));
+    var anchor=els.find(function(e){var t=(e.textContent||'').trim();return t.indexOf('演示指引')>-1&&t.length<10;});
+    if(!anchor)return;
+    var box=anchor.parentElement;
+    while(box&&box.querySelectorAll('button').length<2)box=box.parentElement;
+    box=box||anchor.parentElement;
+    var b=document.createElement('button');b.id='hkOpenVisitor';b.textContent='📱 打开客户端预览';
+    b.style.cssText='background:#25D366;color:#fff;border:0;padding:8px 14px;border-radius:18px;font-weight:700;cursor:pointer;margin-right:12px;font-size:14px';
+    b.onclick=function(){var base=location.href.substring(0,location.href.lastIndexOf('/')+1);var w=window.open(base+'visitor.html','VisitorPreview','width=430,height=880');if(!w||w.closed)window.open(base+'visitor.html','_blank');};
+    box.insertBefore(b,box.firstChild);
+    [].slice.call(box.querySelectorAll('button,a,span')).forEach(function(e){if((e.textContent||'').trim()==='访客链接')e.style.display='none';});
+    var s=document.createElement('button');s.id='hkSendCard';s.textContent='🚀 发送完整房源卡片';
+    s.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9998;background:#ff4757;color:#fff;border:0;padding:12px 18px;border-radius:26px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(255,71,87,.4);font-size:14px';
+    s.onclick=function(){var p=document.getElementById('hkPicker');p.style.display=p.style.display==='block'?'none':'block';};
+    document.body.appendChild(s);
+  }
+  var FALLBACK={listings:[
+    {id:'r1',district:'铜锣湾（Causeway Bay）',building:'泰港大厦',unit:'轩尼诗道482号 10楼C室D房',roomType:'套房 / 分间套房',areaSqft:null,price:7600,status:'active',tags:['电梯','近地铁']},
+    {id:'r5',district:'旺角',building:'旺角西洋菜南50号',unit:'6/F D房',roomType:'套房',areaSqft:130,price:7500,status:'active',tags:['拎包入住','交通枢纽']},
+    {id:'r9',district:'尖沙咀',building:'嘉芬大厦',unit:'A2室 C房',roomType:'studio',areaSqft:170,price:10000,status:'active',tags:['有匙','海景近']},
+    {id:'r3',district:'太子',building:'太子道西唐楼',unit:'3/F B房',roomType:'套房',areaSqft:150,price:6800,status:'reserved',tags:['校网31','安静']}],
+    profiles:{
+    '铜锣湾（Causeway Bay）':{transport:'步行3分钟至铜锣湾站(港岛线)',education:'12校网·邻近国际学校',shopping:'时代广场·SOGO',leisure:'维多利亚公园步行8分钟',medical:'律敦治医院',dining:'渣甸坊茶餐厅'},
+    '旺角':{transport:'步行2分钟至旺角站(荃湾/观塘线)',education:'32校网·补习集中',shopping:'朗豪坊·女人街',leisure:'麦花臣场馆',medical:'广华医院',dining:'西洋菜南街小食'},
+    '尖沙咀':{transport:'步行3-5分钟至尖沙咀/尖东站',education:'邻近语言中心·留学生集中',shopping:'海港城·K11',leisure:'星光大道海滨',medical:'伊利沙伯医院',dining:'诺士佛台餐厅'},
+    '太子':{transport:'步行5分钟至太子站',education:'31校网·名校集中',shopping:'花墟·金鱼街',leisure:'花墟公园',medical:'广华医院',dining:'荔枝角道食肆'}}};
+  var DATA=FALLBACK;
+  import('./src/data/seed.js').then(function(m){
+    if(m.seedProperties&&m.seedProperties.length){DATA.listings=m.seedProperties;}
+    if(m.seedEstateProfiles&&m.seedEstateProfiles.length){
+      DATA.profiles={};
+      m.seedEstateProfiles.forEach(function(p){
+        function dim(k){var mm=p.metrics&&p.metrics[k];if(mm&&mm.detail)return mm.detail;var a=(p.amenities||[]).find(function(x){return String(x.key||'').trim()===k;});return a&&a.items?a.items[0]:'—';}
+        DATA.profiles[p.district]={transport:dim('transport'),education:dim('education'),shopping:dim('shopping'),leisure:dim('leisure'),medical:dim('medical'),dining:dim('dining')};
+      });
+    }
+    renderPicker();
+  }).catch(function(){renderPicker();});
+  function sendCard(l){
+    var prof=DATA.profiles[l.district]||DATA.profiles[Object.keys(DATA.profiles).find(function(k){return k.indexOf(String(l.district).slice(0,2))>-1;})]||{};
+    var payload={type:'PROPERTY_CARD',listing:l,profile:{metrics:{transport:{detail:prof.transport},education:{detail:prof.education},shopping:{detail:prof.shopping},leisure:{detail:prof.leisure}},amenities:[{key:'medical',items:[prof.medical]},{key:'dining',items:[prof.dining]}]}};
+    if(BC)BC.postMessage(payload);
+    SENT.push({at:new Date().toISOString(),id:l.id,building:l.building});
+    toast('已推送「'+l.building+'」完整卡片到客户端');
+  }
+  function toast(msg,undo){
+    var t=document.getElementById('hkToast');
+    if(!t){t=document.createElement('div');t.id='hkToast';document.body.appendChild(t);}
+    t.innerHTML='';t.style.display='flex';t.appendChild(document.createTextNode(msg));
+    if(undo){var b=document.createElement('button');b.textContent='撤销';b.onclick=function(){undo();t.style.display='none';};t.appendChild(b);}
+    setTimeout(function(){t.style.display='none';},4000);
+  }
+  function renderPicker(){
+    var p=document.getElementById('hkPicker');
+    if(!p){p=document.createElement('div');p.id='hkPicker';document.body.appendChild(p);}
+    p.innerHTML='<div class="tools"><input id="hkQ" placeholder="搜索大厦 / 关键词"><select id="hkD"><option value="">全部区域</option></select><select id="hkS"><option value="asc">租金 ↑</option><option value="desc">租金 ↓</option></select><label style="grid-column:1/3;font-size:11px">租金上限 <input id="hkR" type="range" min="5000" max="25000" step="500" value="25000" style="width:100%"></label></div><div id="hkList"></div>';
+    var ds=[].concat.apply([],DATA.listings.map(function(l){return [l.district];})).filter(function(v,i,a){return a.indexOf(v)===i;});
+    var dsel=p.querySelector('#hkD');ds.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d;dsel.appendChild(o);});
+    function draw(){
+      var q=p.querySelector('#hkQ').value.trim(),d=dsel.value,s=p.querySelector('#hkS').value,r=+p.querySelector('#hkR').value;
+      var rows=DATA.listings.filter(function(l){return (!d||l.district===d)&&l.price<=r&&(!q||(l.building+l.unit+(l.tags||[]).join('')).indexOf(q)>-1);});
+      rows.sort(function(a,b){return s==='asc'?a.price-b.price:b.price-a.price;});
+      p.querySelector('#hkList').innerHTML=rows.map(function(l,i){return '<div class="item" data-i="'+DATA.listings.indexOf(l)+'"><b>'+l.building+'</b> '+l.unit+'<br><span class="price">HK$'+l.price.toLocaleString()+'</span> · '+(l.roomType||'')+' · '+(l.areaSqft?l.areaSqft+'呎':'面积待补')+'</div>';}).join('')||'<div style="color:#999;padding:8px">无匹配房源</div>';
+      [].slice.call(p.querySelectorAll('.item')).forEach(function(el){el.onclick=function(){sendCard(DATA.listings[+el.dataset.i]);};});
+    }
+    ['hkQ','hkD','hkS','hkR'].forEach(function(id){p.querySelector('#'+id).addEventListener('input',draw);});
+    draw();
+  }
+  var c=document.createElement('div');c.id='hkConsole';
+  c.innerHTML='<h4>演示控制台</h4>'+
+   '<label>头像风格 <select id="hkAv"><option value="micah">柔和插画</option><option value="bottts">科技AI</option><option value="initials">商务首字</option><option value="brandless">几何色块</option></select></label>'+
+   '<label>房源照片 <input id="hkPh" type="checkbox" checked></label>'+
+   '<label>客户语言 <select id="hkLg"><option value="yue">繁體粵語</option><option value="hans">简体中文</option><option value="en">English</option></select></label>'+
+   '<label>合规拦截 <input id="hkCp" type="checkbox" checked></label>'+
+   '<label>自动回复 <input id="hkAr" type="checkbox" checked></label>'+
+   '<label>界面主题 <select id="hkTh"><option value="paper">纸白</option><option value="ink">墨绿</option></select></label>'+
+   '<div class="row"><button id="hkReset">重置</button><button id="hkExport">导出留痕</button></div>';
+  document.body.appendChild(c);
+  function pushCfg(){if(BC)BC.postMessage({type:'CONFIG',cfg:CFG});}
+  c.querySelector('#hkAv').onchange=function(){CFG.avatar=this.value;polish();pushCfg();};
+  c.querySelector('#hkPh').onchange=function(){CFG.photos=this.checked;pushCfg();};
+  c.querySelector('#hkLg').onchange=function(){CFG.lang=this.value;pushCfg();};
+  c.querySelector('#hkCp').onchange=function(){CFG.compliance=this.checked;pushCfg();};
+  c.querySelector('#hkAr').onchange=function(){CFG.autoReply=this.checked;pushCfg();};
+  c.querySelector('#hkTh').onchange=function(){CFG.theme=this.value;pushCfg();document.documentElement.style.filter=this.value==='ink'?'invert(.92) hue-rotate(180deg)':'';};
+  c.querySelector('#hkReset').onclick=function(){
+    var snap=localStorage.getItem('hk-nest-state-v1');
+    localStorage.removeItem('hk-nest-state-v1');
+    if(BC)BC.postMessage({type:'RESET'});
+    toast('演示数据已重置',function(){if(snap)localStorage.setItem('hk-nest-state-v1',snap);location.reload();});
+    setTimeout(function(){location.reload();},1200);
+  };
+  c.querySelector('#hkExport').onclick=function(){
+    var blob=new Blob([JSON.stringify(SENT,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hk-nest-audit.json';a.click();
+  };
+  ensureNav();polish();renderPicker();pushCfg();
+  window.__hkBridge=function(){obs.disconnect();if(BC)BC.close();['hkConsole','hkPicker','hkToast','hkSendCard'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});};
 })();
 </script>
 </body>
