@@ -23,7 +23,8 @@ function avatarColor(name) {
 }
 
 function avatarHtml(name, sizeClass = "thread-avatar") {
-    const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name || "default")}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+    // 使用 fun-emoji 风格，可爱且无性别争议，适合所有客户
+    const avatarUrl = `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${encodeURIComponent(name || "default")}`;
     return `<img class="${sizeClass}" src="${avatarUrl}" style="border-radius: 50%; object-fit: cover; background: #fff;" alt="${escapeHtml(name || '')}">`;
 }
 
