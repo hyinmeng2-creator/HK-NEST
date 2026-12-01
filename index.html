@@ -532,12 +532,12 @@ function cardHTML(l,lang){
   var p=PROFILES[l.dist]||{m:{},a:{}};
   var isEn=lang==='en',isHant=lang==='zh-Hant';
   var dims=[
-    ['🚇',isEn?'MTR & Transit':(isHant?'港鐵交通':'地铁交通'),p.m.transport],
-    ['🏫',isEn?'Schools / Net':(isHant?'學校 / 校網':'学校 / 校网'),p.m.education],
-    ['🛒',isEn?'Shopping & Market':(isHant?'購物街市':'购物街市'),p.m.shopping],
-    ['🌳',isEn?'Parks & Leisure':(isHant?'休閒公園':'休闲公园'),p.m.leisure],
-    ['🏥',isEn?'Healthcare':(isHant?'醫療':'医疗'),(p.a.medical||[])[0]],
-    ['🍽️',isEn?'Dining':(isHant?'餐飲':'餐饮'),(p.a.dining||[])[0]]
+    [isEn?'🚇':(isHant?'🚇':'🚇'),isEn?'MTR & Transit':(isHant?'港鐵交通':'地铁交通'),p.m.transport],
+    [isEn?'🏫':(isHant?'🏫':'🏫'),isEn?'Schools / Net':(isHant?'學校 / 校網':'学校 / 校网'),p.m.education],
+    [isEn?'🛒':(isHant?'🛒':'🛒'),isEn?'Shopping & Market':(isHant?'購物街市':'购物街市'),p.m.shopping],
+    [isEn?'🌳':(isHant?'🌳':'🌳'),isEn?'Parks & Leisure':(isHant?'休閒公園':'休闲公园'),p.m.leisure],
+    [isEn?'🏥':(isHant?'🏥':'🏥'),isEn?'Healthcare':(isHant?'醫療':'医疗'),(p.a.medical||[])[0]],
+    [isEn?'🍽️':(isHant?'🍽️':'🍽️'),isEn?'Dining':(isHant?'餐飲':'餐饮'),(p.a.dining||[])[0]]
   ];
   var grid=dims.map(function(d){
     var det=d[2]?(Array.isArray(d[2])?d[2][1]:d[2]):'—';
@@ -553,13 +553,13 @@ function cardHTML(l,lang){
   var unitTxt=isHant?translateHant(l.unit):l.unit;
   var typeTxt=isEn?translateEn(l.type).text:(isHant?translateHant(l.type):l.type);
   var areaTxt=l.area?(isEn?(l.area+' sq ft'):(isHant?(l.area+'呎'):(l.area+'呎'))):(isEn?'TBD':(isHant?'待補':'待补'));
-  var priceUnit=isEn?'/mo':'/月';
+  var priceUnit=isEn?'/mo':(isHant?'/月':'/月');
   var noteTxt=isEn?'Illustrative render · Not actual photo':(isHant?'示意圖 · 自動生成 · 非實拍':'示意图 · 自动生成 · 非实拍');
   var profTitle=isEn?('NEIGHBORHOOD PROFILE · '+distTxt):(isHant?('周邊生活畫像 · '+distTxt):('周边生活画像 · '+distTxt));
   var footTxt=isEn?'For actual photos or viewing arrangements, please reply directly.':(isHant?'實景圖及相片/影片可直接回覆索取，我哋會盡快為您安排睇樓。':'实景图及视频请直接回复索取，我们将尽快为您安排睇楼。');
   return '<div class="pcard"><div class="img">'+art(l)+'<span class="note">'+esc(noteTxt)+'</span><span class="st '+st+'">'+esc(stTx)+'</span></div>'+
    '<div class="info"><div class="bn">'+esc(bldTxt)+'</div><div class="ad">'+esc(distTxt)+' · '+esc(unitTxt)+'</div></div>'+
-   '<div class="stats"><div class="stat"><div class="k">'+(isEn?'Layout':(isHant?'戶型':'户型'))+'</div><div class="v">'+esc(typeTxt)+'</div></div><div class="stat"><div class="k">'+(isEn?'Area':(isHant?'面積':'面积'))+'</div><div class="v">'+esc(areaTxt)+'</div></div><div class="stat"><div class="k">'+(isEn?'Rent':'月租')+'</div><div class="v pr">HK$'+Number(l.price).toLocaleString()+priceUnit+'</div></div></div>'+
+   '<div class="stats"><div class="stat"><div class="k">'+(isEn?'Layout':(isHant?'戶型':'户型'))+'</div><div class="v">'+esc(typeTxt)+'</div></div><div class="stat"><div class="k">'+(isEn?'Area':(isHant?'面積':'面积'))+'</div><div class="v">'+esc(areaTxt)+'</div></div><div class="stat"><div class="k">'+(isEn?'Rent':(isHant?'月租':'月租'))+'</div><div class="v pr">HK$'+Number(l.price).toLocaleString()+priceUnit+'</div></div></div>'+
    '<div class="prof"><div class="pt">'+esc(profTitle)+'</div><div class="pgrid">'+grid+'</div></div>'+
    '<div class="ft">'+esc(footTxt)+'</div></div>';
 }
