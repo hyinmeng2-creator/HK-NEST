@@ -3,126 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HK-NEST 客戶端 (Visitor Demo)</title>
+<title>HK-NEST 客戶端</title>
 <style>
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#e5ddd5; margin:0; display:flex; justify-content:center; height:100vh; }
-  .chat-container { width:100%; max-width:420px; background:#e5ddd5; display:flex; flex-direction:column; height:100%; box-shadow:0 0 15px rgba(0,0,0,.2); }
-  .chat-header { background:#075e54; color:#fff; padding:12px 15px; display:flex; align-items:center; }
-  .chat-header img { width:42px; height:42px; border-radius:50%; margin-right:10px; background:#fff; }
-  .chat-box { flex:1; padding:16px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
-  .msg { max-width:88%; padding:9px 13px; border-radius:10px; font-size:15px; line-height:1.45; word-wrap:break-word; }
-  .msg-in { background:#fff; align-self:flex-start; border-top-left-radius:0; }
-
-  /* —— 宽大照片主体卡片 —— */
-  .property-card { width:100%; align-self:flex-start; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.12); border-top-left-radius:0; }
-  .card-image { position:relative; height:200px; background:linear-gradient(135deg,#128c7e,#075e54); }
-  .card-image img { width:100%; height:100%; object-fit:cover; display:block; }
-  .badge-note { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:3px 9px; border-radius:20px; }
-  .badge-status { position:absolute; top:10px; right:10px; font-size:12px; font-weight:bold; padding:4px 11px; border-radius:20px; color:#fff; }
-  .badge-status.active { background:#25D366; }
-  .badge-status.reserved { background:#e67e22; }
-
-  .card-info { padding:14px 16px 6px; }
-  .card-name { font-size:18px; font-weight:800; color:#1a1a1a; margin:0; }
-  .card-addr { font-size:13px; color:#888; margin:3px 0 0; }
-
-  .card-stats { display:flex; justify-content:space-between; padding:12px 16px; border-top:1px solid #f0f0f0; border-bottom:1px solid #f0f0f0; margin-top:10px; }
-  .stat { text-align:center; flex:1; }
-  .stat .k { font-size:11px; color:#999; }
-  .stat .v { font-size:14px; font-weight:700; color:#333; margin-top:2px; }
-  .stat .v.price { color:#d9534f; font-size:16px; }
-
-  .card-profile { padding:12px 16px; }
-  .profile-title { font-size:12px; font-weight:800; color:#075e54; letter-spacing:1px; margin-bottom:8px; }
-  .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
-  .p-item { display:flex; gap:6px; align-items:flex-start; }
-  .p-item .ico { font-size:15px; line-height:1.3; }
-  .p-item .txt { font-size:12px; color:#444; line-height:1.35; }
-  .p-item .txt b { color:#075e54; font-size:11px; display:block; }
-
-  .card-tags { display:flex; gap:6px; flex-wrap:wrap; padding:0 16px 12px; }
-  .tag { background:#e7f3ff; color:#0056b3; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:500; }
-
-  .card-footer { background:#f9f9f9; padding:11px 16px; font-size:12px; color:#777; border-top:1px solid #eee; font-style:italic; }
+  :root{--ink:#0e1b18;--jade:#075e54;--teal:#128c7e;--wa:#25d366;--amber:#ffd166;--red:#d9534f;--paper:#e5ddd5;--card:#fff}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper);margin:0;display:flex;justify-content:center;height:100vh}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#d3ccc4}::-webkit-scrollbar-thumb{background:var(--teal);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--wa)}
+  .chat-container{width:100%;max-width:430px;background:var(--paper);display:flex;flex-direction:column;height:100%;box-shadow:0 0 24px rgba(14,27,24,.25)}
+  .chat-header{background:linear-gradient(120deg,var(--jade),var(--teal));color:#fff;padding:12px 15px;display:flex;align-items:center;gap:10px}
+  .chat-header img{width:44px;height:44px;border-radius:50%;background:#fff}
+  .chat-header .st{font-size:12px;opacity:.85}
+  .langpill{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:3px 10px;font-size:11px}
+  .chat-box{flex:1;padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:9px 13px;border-radius:12px;font-size:15px;line-height:1.5;word-wrap:break-word;box-shadow:0 1px 2px rgba(14,27,24,.12);animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg-in{background:var(--card);align-self:flex-start;border-top-left-radius:2px}
+  .msg-out{background:#dcf8c6;align-self:flex-end;border-top-right-radius:2px}
+  .msg-sys{background:#fff4e0;border:1px solid var(--amber);color:#7a5200;align-self:center;font-size:12.5px;max-width:94%}
+  .typing{display:inline-flex;gap:4px;padding:12px 14px}.typing i{width:6px;height:6px;border-radius:50%;background:#9db8ae;animation:bl 1s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,100%{opacity:.3}50%{opacity:1}}
+  .property-card{width:100%;align-self:flex-start;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(14,27,24,.18);border-top-left-radius:2px;animation:pop .3s ease}
+  .card-image{position:relative;height:210px;background:linear-gradient(135deg,var(--teal),var(--jade) 60%,#0a3f36)}
+  .card-image img{width:100%;height:100%;object-fit:cover;display:block}
+  .badge-note{position:absolute;top:10px;left:10px;background:rgba(14,27,24,.62);color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;backdrop-filter:blur(4px)}
+  .badge-status{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;color:#fff}
+  .badge-status.active{background:var(--wa);color:var(--ink)}.badge-status.reserved{background:#e67e22}
+  .card-info{padding:14px 16px 4px}
+  .card-name{font-size:19px;font-weight:800;color:var(--ink);margin:0}
+  .card-addr{font-size:13px;color:#8a9490;margin:3px 0 0}
+  .card-stats{display:flex;padding:12px 8px;border-top:1px solid #eef9f4;border-bottom:1px solid #eef4f0;margin-top:10px;background:linear-gradient(180deg,#fbfefc,#f4fbf7)}
+  .stat{text-align:center;flex:1}.stat .k{font-size:11px;color:#93a09b}.stat .v{font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}.stat .v.price{color:var(--red);font-size:17px}
+  .card-profile{padding:12px 16px}
+  .profile-title{font-size:12px;font-weight:800;color:var(--jade);letter-spacing:1.5px;margin-bottom:8px}
+  .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+  .p-item{display:flex;gap:7px;align-items:flex-start;background:#f6fbf8;border:1px solid #e3f2ea;border-radius:10px;padding:7px 8px}
+  .p-item .ico{font-size:16px}.p-item .txt{font-size:12px;color:#3c4a45;line-height:1.4}.p-item .txt b{color:var(--jade);font-size:11px;display:block}
+  .card-tags{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px}
+  .tag{background:#e7f3ff;color:#0056b3;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600}
+  .card-footer{background:#f7f6f2;padding:11px 16px;font-size:12px;color:#77807c;border-top:1px solid #eee;font-style:italic}
+  .composer{display:flex;gap:8px;padding:10px 12px;background:#f0ece6;border-top:1px solid #ddd5cc}
+  .composer input{flex:1;border:1px solid #cfc7bd;border-radius:22px;padding:10px 14px;font-size:14px;outline:none}
+  .composer input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,140,126,.15)}
+  .composer button{background:var(--wa);color:var(--ink);border:0;border-radius:50%;width:42px;height:42px;font-size:17px;cursor:pointer}
+  .composer button:hover{transform:scale(1.06)}
 </style>
 </head>
 <body>
 <div class="chat-container">
   <div class="chat-header">
-    <img src="https://api.dicebear.com/7.x/fun-emoji/svg?seed=JojoAgent" alt="Agent">
-    <div><div style="font-weight:bold">Jojo (持牌代理)</div><div style="font-size:12px;opacity:.8">在線</div></div>
+    <img id="agentAvatar" alt="Jojo 代理">
+    <div><div style="font-weight:700">Jojo · <span id="hTitle">持牌代理</span></div><div class="st" id="hSt">在線 · EAA 合規接待</div></div>
+    <span class="langpill" id="langPill">繁體粵語</span>
   </div>
-  <div class="chat-box" id="chatBox">
-    <div class="msg msg-in">你好！我是 HK-NEST 智能代理。<br><span style="font-size:12px;color:#888">(請在工作台點「🚀 發送完整房源卡片」)</span></div>
-  </div>
+  <div class="chat-box" id="chatBox"></div>
+  <div class="composer"><input id="vInput" placeholder="輸入訊息…"><button id="vSend">➤</button></div>
 </div>
-
 <script>
-const chatBox = document.getElementById('chatBox');
-const bc = new BroadcastChannel('hk_nest_channel');
-
-// 一组真实摄影占位图（Unsplash），按房源 id 固定取一张；加载失败自动露出渐变背景
-const PHOTOS = [
-  'photo-1522708323590-d24dbb6b0267','photo-1502672260266-1c1ef2d93688',
-  'photo-1493809842364-785879373446','photo-1560448204-e02f11c3d0e2',
-  'photo-1545324418-cc1a3fa10c00','photo-1484154218962-a197022b5858'
-];
-function pickPhoto(id){
-  let h=0; const s=String(id||'x');
-  for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
-  return `https://images.unsplash.com/${PHOTOS[h%PHOTOS.length]}?auto=format&fit=crop&w=800&q=80`;
-}
-
-// 把 seed 的 metrics+amenities 统一成 6 维短文本（兼容真实库与测试数据）
-function getDim(p, metricKey, amenityKey){
-  const m = p && p.metrics && p.metrics[metricKey] && p.metrics[metricKey].detail;
-  if (m) return m;
-  const a = p && p.amenities && p.amenities.find(x => String(x.key||'').trim() === amenityKey);
-  return a && a.items ? a.items.slice(0,2).join('、') : '—';
-}
-
-bc.onmessage = e => { if (e.data.type === 'PROPERTY_CARD') renderCard(e.data.listing, e.data.profile); };
-
-function renderCard(l, p){
-  const dims = [
-    ['🚇','地鐵交通', getDim(p,'transport','transport')],
-    ['🏫','學校 / 校網', getDim(p,'education','education')],
-    ['🛒','購物街市', getDim(p,'shopping','shopping')],
-    ['🌳','休閒公園', getDim(p,'leisure','leisure')],
-    ['🏥','醫療', getDim(p,null,'medical')],
-    ['🍽️','餐飲', getDim(p,null,'dining')]
-  ];
-  const grid = dims.map(d => `<div class="p-item"><span class="ico">${d[0]}</span><span class="txt"><b>${d[1]}</b>${d[2]}</span></div>`).join('');
-  const tags = (l.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
-  const statusCls = l.status==='reserved'?'reserved':'active';
-  const statusTxt = l.status==='reserved'?'已預訂':'在盤';
-  const area = l.areaSqft ? l.areaSqft+'呎' : (l.area||'待補');
-
-  chatBox.insertAdjacentHTML('beforeend', `
-    <div class="property-card">
-      <div class="card-image">
-        <img src="${pickPhoto(l.id)}" alt="" onerror="this.style.opacity=0">
-        <span class="badge-note">📷 示意圖 · 非本房源實拍</span>
-        <span class="badge-status ${statusCls}">${statusTxt}</span>
-      </div>
-      <div class="card-info">
-        <p class="card-name">${l.building||l.estate||''}</p>
-        <p class="card-addr">${l.district||''} · ${l.unit||''}</p>
-      </div>
-      <div class="card-stats">
-        <div class="stat"><div class="k">戶型</div><div class="v">${l.roomType||l.layout||'—'}</div></div>
-        <div class="stat"><div class="k">面積</div><div class="v">${area}</div></div>
-        <div class="stat"><div class="k">租金</div><div class="v price">HK$${(l.price||l.rent||0).toLocaleString()}</div></div>
-      </div>
-      <div class="card-profile">
-        <div class="profile-title">🌟 周邊生活畫像</div>
-        <div class="profile-grid">${grid}</div>
-      </div>
-      ${tags?`<div class="card-tags">${tags}</div>`:''}
-      <div class="card-footer">📸 實景圖及視頻請直接回覆索取，我將盡快為您安排睇樓。</div>
-    </div>`);
-  chatBox.scrollTop = chatBox.scrollHeight;
-}
+(function(){
+  var BRAND='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#128c7e"/><stop offset="1" stop-color="#25d366"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#g)"/><path d="M24 50 48 30l24 20v22H56V58H40v14H24Z" fill="#fff"/><circle cx="70" cy="30" r="12" fill="#ffd166"/><circle cx="66" cy="30" r="2.4" fill="#0e1b18"/><circle cx="74" cy="30" r="2.4" fill="#0e1b18"/></svg>');
+  document.getElementById('agentAvatar').src=BRAND;
+  var CFG={photos:true,lang:'yue',compliance:true,autoReply:true};
+  var I18N={
+    yue:{title:'持牌代理',st:'在線 · EAA 合規接待',pill:'繁體粵語',hi:'你好！我係 HK-NEST 智能代理 Jojo。有咩可以幫到你？',sec:'🌟 周邊生活畫像',dims:['🚇 地鐵交通','🏫 學校 / 校網','🛒 購物街市','🌳 休閒公園','🏥 醫療','🍽️ 餐飲'],stats:['戶型','面積','租金'],foot:'📸 實景圖及視頻請直接回覆索取，我將盡快為您安排睇樓。',note:'📷 示意圖 · 非本房源實拍',act:'在盤',res:'已預訂',hold:'⚠️ 涉及議價／落訂／業權核實，按 EAA 守則已轉人工：Jojo 會盡快親自跟進，AI 不會代為承諾。',ack:'收到！已為你記錄需求，Jojo 會盡快跟進。',ph:'輸入訊息…'},
+    hans:{title:'持牌代理',st:'在线 · EAA 合规接待',pill:'简体中文',hi:'你好！我是 HK-NEST 智能代理 Jojo。有什么可以帮你？',sec:'🌟 周边生活画像',dims:['🚇 地铁交通','🏫 学校 / 校网','🛒 购物街市','🌳 休闲公园','🏥 医疗','🍽️ 餐饮'],stats:['户型','面积','租金'],foot:'📸 实景图及视频请直接回复索取，我将尽快为您安排看房。',note:'📷 示意图 · 非本房源实拍',act:'在盘',res:'已预订',hold:'⚠️ 涉及议价／落订／业权核实，按 EAA 守则已转人工：Jojo 会尽快亲自跟进，AI 不会代为承诺。',ack:'收到！已为你记录需求，Jojo 会尽快跟进。',ph:'输入消息…'},
+    en:{title:'Licensed Agent',st:'Online · EAA-compliant',pill:'English',hi:'Hi! I am Jojo, the HK-NEST AI assistant. How can I help?',sec:'🌟 NEIGHBOURHOOD PROFILE',dims:['🚇 MTR / Transit','🏫 Schools / Net','🛒 Shopping','🌳 Leisure','🏥 Medical','🍽️ Dining'],stats:['Layout','Size','Rent'],foot:'📸 Reply to request real photos & video; we will arrange a viewing shortly.',note:'📷 Illustrative · not this unit',act:'Available',res:'Reserved',hold:'⚠️ Price negotiation / deposit / title checks are referred to a licensed human agent (EAA). Jojo will follow up personally.',ack:'Got it! Your request is logged; Jojo will follow up shortly.',ph:'Type a message…'}
+  };
+  var box=document.getElementById('chatBox');
+  var PHOTOS=['photo-1522708323590-d24dbb6b0267','photo-1502672260266-1c1ef2d93688','photo-1493809842364-785879373446','photo-1560448204-e02f11c3d0e2','photo-1545324418-cc1a3fa10c00','photo-1484154218962-a197022b5858'];
+  function photo(id){var h=0,s=String(id||'x');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return 'https://images.unsplash.com/'+PHOTOS[h%PHOTOS.length]+'?auto=format&fit=crop&w=800&q=80';}
+  function dim(p,mk,ak){var m=p&&p.metrics&&p.metrics[mk]&&p.metrics[mk].detail;if(m)return m;var a=p&&p.amenities&&p.amenities.find(function(x){return String(x.key||'').trim()===ak;});return a&&a.items?a.items.slice(0,2).join('、'):'—';}
+  function bubble(cls,html){var d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;}
+  function welcome(){box.innerHTML='';bubble('msg-in',I18N[CFG.lang].hi);}
+  function applyLang(){var t=I18N[CFG.lang];document.getElementById('hTitle').textContent=t.title;document.getElementById('hSt').textContent=t.st;document.getElementById('langPill').textContent=t.pill;document.getElementById('vInput').placeholder=t.ph;}
+  function card(l,p){
+    var t=I18N[CFG.lang];
+    var vals=[dim(p,'transport','transport'),dim(p,'education','education'),dim(p,'shopping','shopping'),dim(p,'leisure','leisure'),dim(p,null,'medical'),dim(p,null,'dining')];
+    var grid=t.dims.map(function(d,i){return '<div class="p-item"><span class="ico">'+d.slice(0,2)+'</span><span class="txt"><b>'+d.slice(2).trim()+'</b>'+vals[i]+'</span></div>';}).join('');
+    var tags=(l.tags||[]).map(function(x){return '<span class="tag">'+x+'</span>';}).join('');
+    var st=l.status==='reserved';
+    var area=l.areaSqft?l.areaSqft+'呎':(l.area||'待補');
+    var img=CFG.photos?'<img src="'+photo(l.id)+'" alt="" onerror="this.style.opacity=0">':'';
+    var d=document.createElement('div');d.className='property-card';
+    d.innerHTML='<div class="card-image">'+img+'<span class="badge-note">'+t.note+'</span><span class="badge-status '+(st?'reserved':'active')+'">'+(st?t.res:t.act)+'</span></div>'+
+      '<div class="card-info"><p class="card-name">'+(l.building||l.estate||'')+'</p><p class="card-addr">'+(l.district||'')+' · '+(l.unit||'')+'</p></div>'+
+      '<div class="card-stats"><div class="stat"><div class="k">'+t.stats[0]+'</div><div class="v">'+(l.roomType||l.layout||'—')+'</div></div><div class="stat"><div class="k">'+t.stats[1]+'</div><div class="v">'+area+'</div></div><div class="stat"><div class="k">'+t.stats[2]+'</div><div class="v price">HK$'+(l.price||l.rent||0).toLocaleString()+'</div></div></div>'+
+      '<div class="card-profile"><div class="profile-title">'+t.sec+'</div><div class="profile-grid">'+grid+'</div></div>'+
+      (tags?'<div class="card-tags">'+tags+'</div>':'')+
+      '<div class="card-footer">'+t.foot+'</div>';
+    box.appendChild(d);box.scrollTop=box.scrollHeight;
+  }
+  function send(){
+    var inp=document.getElementById('vInput');var text=inp.value.trim();if(!text)return;inp.value='';
+    bubble('msg-out',text.replace(/</g,'&lt;'));
+    var t=I18N[CFG.lang];
+    var risk=/平啲|减价|減價|落訂|落订|凶宅|業權|业权|簽約|签约|deposit|negotiat/i.test(text);
+    if(CFG.compliance&&risk){setTimeout(function(){bubble('msg-sys',t.hold);},450);return;}
+    if(!CFG.autoReply)return;
+    var ty=bubble('msg-in','<span class="typing"><i></i><i></i><i></i></span>');
+    setTimeout(function(){ty.innerHTML=t.ack;box.scrollTop=box.scrollHeight;},800);
+  }
+  document.getElementById('vSend').onclick=send;
+  document.getElementById('vInput').addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+  if('BroadcastChannel' in window){
+    var bc=new BroadcastChannel('hk_nest_channel');
+    bc.onmessage=function(e){
+      var d=e.data;
+      if(d.type==='PROPERTY_CARD')card(d.listing,d.profile);
+      else if(d.type==='CONFIG'){CFG=Object.assign(CFG,d.cfg);applyLang();}
+      else if(d.type==='RESET')welcome();
+    };
+  }
+  applyLang();welcome();
+})();
 </script>
 </body>
 </html>
