@@ -349,20 +349,50 @@
 <div class="toast" id="toast"></div>
 
 <script type="module" src="src/main.js"></script>
-<!-- 演示专用：一键打开客户端预览 -->
-<button id="openVisitorBtn" style="position: fixed; top: 10px; right: 10px; z-index: 9999; padding: 10px 15px; background: #25D366; color: white; border: none; border-radius: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); font-family: sans-serif;">
-    📱 打开客户端预览
-</button>
-
 <script>
-    document.getElementById('openVisitorBtn').addEventListener('click', function() {
-        // 获取当前页面的 URL，并替换掉文件名，拼接上 visitor.html
-        const currentUrl = window.location.href;
-        const baseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1);
-        const visitorUrl = baseUrl + 'visitor.html';
-        
-        // 打开一个新窗口，设置为手机大小
-        window.open(visitorUrl, 'VisitorPreview', 'width=420,height=850,scrollbars=yes');
+(function () {
+  function tryInject() {
+    // ① 用"文字"定位导航栏，不依赖任何 class 名
+    var els = Array.from(document.querySelectorAll('button, a, span, div'));
+    var anchor = els.find(function (el) {
+      var t = (el.textContent || '').trim();
+      return t.indexOf('演示指引') !== -1 && t.length < 10;
     });
+    if (!anchor) return false;
+
+    // ② 往上找真正的导航栏容器（里面至少有 2 个按钮）
+    var container = anchor.parentElement;
+    while (container && container.querySelectorAll('button').length < 2) {
+      container = container.parentElement;
+    }
+    if (!container) container = anchor.parentElement;
+
+    // ③ 创建新按钮，插到导航栏最左边
+    var btn = document.createElement('button');
+    btn.id = 'openVisitorBtn';
+    btn.textContent = '📱 打开客户端预览';
+    btn.setAttribute('style',
+      'background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:18px;font-weight:bold;cursor:pointer;margin-right:12px;font-size:14px;');
+    btn.addEventListener('click', function () {
+      var base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+      var w = window.open(base + 'visitor.html', 'VisitorPreview', 'width=420,height=850');
+      if (!w || w.closed) window.open(base + 'visitor.html', '_blank');
+    });
+    container.insertBefore(btn, container.firstChild);
+
+    // ④ 顺手把"访客链接"隐藏掉（按你说的，正式用不到）
+    Array.from(container.querySelectorAll('button, a, span')).forEach(function (el) {
+      if ((el.textContent || '').trim() === '访客链接') el.style.display = 'none';
+    });
+    return true;
+  }
+
+  // ⑤ 轮询等待 render.js 把导航栏画出来，最多等 10 秒
+  var tries = 0;
+  var timer = setInterval(function () {
+    if (tryInject() || ++tries > 50) clearInterval(timer);
+  }, 200);
+})();
+</script>
 </body>
 </html>
