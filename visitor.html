@@ -1,63 +1,128 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HK-NEST 客戶端 (Visitor Demo)</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #e5ddd5; margin: 0; display: flex; justify-content: center; height: 100vh; }
-        .chat-container { width: 100%; max-width: 400px; background-color: #e5ddd5; display: flex; flex-direction: column; height: 100%; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
-        .chat-header { background-color: #075e54; color: white; padding: 15px; font-weight: bold; display: flex; align-items: center; }
-        .chat-header img { width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; background: #fff; }
-        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .msg { max-width: 85%; padding: 10px 15px; border-radius: 10px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
-        .msg-in { background-color: white; align-self: flex-start; border-top-left-radius: 0; }
-        .msg-out { background-color: #dcf8c6; align-self: flex-end; border-top-right-radius: 0; }
-        .property-card { background-color: white; border-radius: 10px; width: 90%; align-self: flex-start; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-top-left-radius: 0; margin: 5px 0; }
-        .card-header { background-color: #f0f2f5; padding: 12px; border-bottom: 1px solid #ddd; font-weight: bold; color: #075e54; font-size: 15px; }
-        .card-body { padding: 15px; font-size: 14px; color: #333; }
-        .card-body p { margin: 6px 0; }
-        .card-body strong { color: #075e54; }
-        .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eee; }
-        .tag { background-color: #e7f3ff; color: #0056b3; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
-        .card-footer { background-color: #f9f9f9; padding: 10px 15px; font-size: 12px; color: #666; border-top: 1px solid #eee; font-style: italic; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HK-NEST 客戶端 (Visitor Demo)</title>
+<style>
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#e5ddd5; margin:0; display:flex; justify-content:center; height:100vh; }
+  .chat-container { width:100%; max-width:420px; background:#e5ddd5; display:flex; flex-direction:column; height:100%; box-shadow:0 0 15px rgba(0,0,0,.2); }
+  .chat-header { background:#075e54; color:#fff; padding:12px 15px; display:flex; align-items:center; }
+  .chat-header img { width:42px; height:42px; border-radius:50%; margin-right:10px; background:#fff; }
+  .chat-box { flex:1; padding:16px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:88%; padding:9px 13px; border-radius:10px; font-size:15px; line-height:1.45; word-wrap:break-word; }
+  .msg-in { background:#fff; align-self:flex-start; border-top-left-radius:0; }
+
+  /* —— 宽大照片主体卡片 —— */
+  .property-card { width:100%; align-self:flex-start; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.12); border-top-left-radius:0; }
+  .card-image { position:relative; height:200px; background:linear-gradient(135deg,#128c7e,#075e54); }
+  .card-image img { width:100%; height:100%; object-fit:cover; display:block; }
+  .badge-note { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:3px 9px; border-radius:20px; }
+  .badge-status { position:absolute; top:10px; right:10px; font-size:12px; font-weight:bold; padding:4px 11px; border-radius:20px; color:#fff; }
+  .badge-status.active { background:#25D366; }
+  .badge-status.reserved { background:#e67e22; }
+
+  .card-info { padding:14px 16px 6px; }
+  .card-name { font-size:18px; font-weight:800; color:#1a1a1a; margin:0; }
+  .card-addr { font-size:13px; color:#888; margin:3px 0 0; }
+
+  .card-stats { display:flex; justify-content:space-between; padding:12px 16px; border-top:1px solid #f0f0f0; border-bottom:1px solid #f0f0f0; margin-top:10px; }
+  .stat { text-align:center; flex:1; }
+  .stat .k { font-size:11px; color:#999; }
+  .stat .v { font-size:14px; font-weight:700; color:#333; margin-top:2px; }
+  .stat .v.price { color:#d9534f; font-size:16px; }
+
+  .card-profile { padding:12px 16px; }
+  .profile-title { font-size:12px; font-weight:800; color:#075e54; letter-spacing:1px; margin-bottom:8px; }
+  .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; }
+  .p-item { display:flex; gap:6px; align-items:flex-start; }
+  .p-item .ico { font-size:15px; line-height:1.3; }
+  .p-item .txt { font-size:12px; color:#444; line-height:1.35; }
+  .p-item .txt b { color:#075e54; font-size:11px; display:block; }
+
+  .card-tags { display:flex; gap:6px; flex-wrap:wrap; padding:0 16px 12px; }
+  .tag { background:#e7f3ff; color:#0056b3; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:500; }
+
+  .card-footer { background:#f9f9f9; padding:11px 16px; font-size:12px; color:#777; border-top:1px solid #eee; font-style:italic; }
+</style>
 </head>
 <body>
 <div class="chat-container">
-    <div class="chat-header">
-        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=JojoAgent&backgroundColor=b6e3f4" alt="Agent">
-        <div><div>Jojo (持牌代理)</div><div style="font-size: 12px; font-weight: normal; opacity: 0.8;">在線</div></div>
-    </div>
-    <div class="chat-box" id="chatBox">
-        <div class="msg msg-in">你好！我是 HK-NEST 智能代理。請問有什麼可以幫您？<br><span style="font-size:12px; color:#888;">(請在工作台點擊「發送房源」)</span></div>
-    </div>
+  <div class="chat-header">
+    <img src="https://api.dicebear.com/7.x/fun-emoji/svg?seed=JojoAgent" alt="Agent">
+    <div><div style="font-weight:bold">Jojo (持牌代理)</div><div style="font-size:12px;opacity:.8">在線</div></div>
+  </div>
+  <div class="chat-box" id="chatBox">
+    <div class="msg msg-in">你好！我是 HK-NEST 智能代理。<br><span style="font-size:12px;color:#888">(請在工作台點「🚀 發送完整房源卡片」)</span></div>
+  </div>
 </div>
+
 <script>
-    const chatBox = document.getElementById('chatBox');
-    const bc = new BroadcastChannel('hk_nest_channel');
-    bc.onmessage = function(event) {
-        if (event.data.type === 'PROPERTY_CARD') renderPropertyCard(event.data.listing, event.data.profile);
-    };
-    function renderPropertyCard(listing, profile) {
-        const tagsHTML = listing.tags ? listing.tags.map(t => `<span class="tag">${t}</span>`).join('') : '';
-        const cardHTML = `
-            <div class="property-card">
-                <div class="card-header">📍 ${listing.district} · ${listing.building} ${listing.unit}</div>
-                <div class="card-body">
-                    <p><strong>戶型:</strong> ${listing.roomType} | <strong>面積:</strong> ${listing.areaSqft || 'N/A'} 呎</p>
-                    <p><strong>租金:</strong> <span style="color:#d9534f; font-weight:bold; font-size:16px;">HK$ ${listing.price.toLocaleString()}</span> /月</p>
-                    <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
-                    <p><strong>🚇 交通:</strong> ${profile ? profile.metrics.transport.detail : '交通便利'}</p>
-                    <p><strong>🏫 教育:</strong> ${profile ? profile.metrics.education.detail : '校網資源豐富'}</p>
-                    <p><strong>🛒 購物:</strong> ${profile ? profile.metrics.shopping.detail : '生活配套成熟'}</p>
-                    <div class="card-tags">${tagsHTML}</div>
-                </div>
-                <div class="card-footer">📸 實景圖及視頻請直接回覆索取，我將盡快為您安排睇樓。</div>
-            </div>`;
-        chatBox.insertAdjacentHTML('beforeend', cardHTML);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
+const chatBox = document.getElementById('chatBox');
+const bc = new BroadcastChannel('hk_nest_channel');
+
+// 一组真实摄影占位图（Unsplash），按房源 id 固定取一张；加载失败自动露出渐变背景
+const PHOTOS = [
+  'photo-1522708323590-d24dbb6b0267','photo-1502672260266-1c1ef2d93688',
+  'photo-1493809842364-785879373446','photo-1560448204-e02f11c3d0e2',
+  'photo-1545324418-cc1a3fa10c00','photo-1484154218962-a197022b5858'
+];
+function pickPhoto(id){
+  let h=0; const s=String(id||'x');
+  for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return `https://images.unsplash.com/${PHOTOS[h%PHOTOS.length]}?auto=format&fit=crop&w=800&q=80`;
+}
+
+// 把 seed 的 metrics+amenities 统一成 6 维短文本（兼容真实库与测试数据）
+function getDim(p, metricKey, amenityKey){
+  const m = p && p.metrics && p.metrics[metricKey] && p.metrics[metricKey].detail;
+  if (m) return m;
+  const a = p && p.amenities && p.amenities.find(x => String(x.key||'').trim() === amenityKey);
+  return a && a.items ? a.items.slice(0,2).join('、') : '—';
+}
+
+bc.onmessage = e => { if (e.data.type === 'PROPERTY_CARD') renderCard(e.data.listing, e.data.profile); };
+
+function renderCard(l, p){
+  const dims = [
+    ['🚇','地鐵交通', getDim(p,'transport','transport')],
+    ['🏫','學校 / 校網', getDim(p,'education','education')],
+    ['🛒','購物街市', getDim(p,'shopping','shopping')],
+    ['🌳','休閒公園', getDim(p,'leisure','leisure')],
+    ['🏥','醫療', getDim(p,null,'medical')],
+    ['🍽️','餐飲', getDim(p,null,'dining')]
+  ];
+  const grid = dims.map(d => `<div class="p-item"><span class="ico">${d[0]}</span><span class="txt"><b>${d[1]}</b>${d[2]}</span></div>`).join('');
+  const tags = (l.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  const statusCls = l.status==='reserved'?'reserved':'active';
+  const statusTxt = l.status==='reserved'?'已預訂':'在盤';
+  const area = l.areaSqft ? l.areaSqft+'呎' : (l.area||'待補');
+
+  chatBox.insertAdjacentHTML('beforeend', `
+    <div class="property-card">
+      <div class="card-image">
+        <img src="${pickPhoto(l.id)}" alt="" onerror="this.style.opacity=0">
+        <span class="badge-note">📷 示意圖 · 非本房源實拍</span>
+        <span class="badge-status ${statusCls}">${statusTxt}</span>
+      </div>
+      <div class="card-info">
+        <p class="card-name">${l.building||l.estate||''}</p>
+        <p class="card-addr">${l.district||''} · ${l.unit||''}</p>
+      </div>
+      <div class="card-stats">
+        <div class="stat"><div class="k">戶型</div><div class="v">${l.roomType||l.layout||'—'}</div></div>
+        <div class="stat"><div class="k">面積</div><div class="v">${area}</div></div>
+        <div class="stat"><div class="k">租金</div><div class="v price">HK$${(l.price||l.rent||0).toLocaleString()}</div></div>
+      </div>
+      <div class="card-profile">
+        <div class="profile-title">🌟 周邊生活畫像</div>
+        <div class="profile-grid">${grid}</div>
+      </div>
+      ${tags?`<div class="card-tags">${tags}</div>`:''}
+      <div class="card-footer">📸 實景圖及視頻請直接回覆索取，我將盡快為您安排睇樓。</div>
+    </div>`);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
 </script>
 </body>
 </html>
