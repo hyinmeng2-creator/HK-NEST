@@ -1,509 +1,847 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Jojo 客服工作台 · 28Hse / House730 三语接待</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231E3D34'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F1E6D2' font-family='Georgia'%3EJ%3C/text%3E%3C/svg%3E" />
-<script>
-  // 渲染前先套用已存主题，避免首屏闪烁
-  try { var _t = localStorage.getItem("hk-nest-theme"); if (_t) document.documentElement.dataset.theme = _t; } catch (e) {}
-</script>
-<link rel="stylesheet" href="src/ui/themes.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HK-NEST · 三语接待工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3d34'/%3E%3Cpath d='M16 34 32 20l16 14v16H38V40H26v10H16Z' fill='%23d9b45b'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --danger: #B4452F;
-    --shadow-sm: 0 1px 2px rgba(23, 28, 26, 0.06);
-    --shadow-md: 0 12px 34px rgba(23, 28, 26, 0.12);
-    --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "PingFang HK", "Microsoft YaHei", sans-serif;
-    --serif: Georgia, "Songti SC", "Times New Roman", serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  button:focus-visible, [role="button"]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-radius: 8px; }
-  body { font-family: var(--font-stack); background: linear-gradient(180deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%); color: var(--ink); height: 100vh; display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased; }
+:root{
+  --ink:#10201b; --pine:#1e3d34; --pine2:#2a5248; --jade:#128c7e; --wa:#25d366;
+  --brass:#c9973b; --brass2:#d9b45b; --amber:#ffd166; --red:#d94f3d; --blue:#2f7fd1; --plum:#7d5ba6;
+  --paper:#f4f1ea; --surface:#ffffff; --surface2:#eef0e9; --line:#d9d8cb; --muted:#6f7a72; --scrim:rgba(16,32,27,.52);
+  --serif:Georgia,"Songti SC","Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","PingFang HK","Microsoft YaHei",sans-serif;
+  --sh1:0 1px 2px rgba(16,32,27,.07); --sh2:0 14px 40px rgba(16,32,27,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:
+  radial-gradient(1200px 500px at 85% -10%, rgba(18,140,126,.14), transparent 60%),
+  radial-gradient(900px 420px at -10% 110%, rgba(201,151,59,.16), transparent 60%),
+  linear-gradient(180deg,#f6f3ec,#eee9df);
+  display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--surface2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--pine2),var(--brass));border-radius:8px;border:2px solid var(--surface2)}
+::-webkit-scrollbar-thumb:hover{background:var(--brass)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:8px}
 
-  header.top-nav { height: 68px; background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-  .brand-group { display: flex; align-items: baseline; gap: 14px; }
-  .brand-logo { font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: 0.5px; color: var(--pine); }
-  .brand-sub { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-  .nav-actions { display: flex; align-items: center; gap: 22px; }
-  .nav-btn { background: none; border: none; font-size: 14px; color: var(--ink-2); font-weight: 500; cursor: pointer; letter-spacing: 0.02em; }
-  .nav-btn:hover { color: var(--pine); }
-  .theme-picker { display: flex; align-items: center; gap: 8px; }
-  .theme-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0; transition: transform 0.15s, box-shadow 0.15s; }
-  .theme-swatch:hover { transform: scale(1.12); }
-  .theme-swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brass); }
-  .avatar-wrap { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brass-soft); }
-  .avatar-initials { display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: 0.5px; }
-  .thread-avatar.sm { width: 38px; height: 38px; font-size: 15px; }
-  .cur-avatar.avatar-initials { font-size: 17px; }
-  .msg-badge.fail { color: var(--danger); background: #F9E9E5; }
+header.top{flex:none;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 22px;
+  background:linear-gradient(90deg,var(--pine) 0%,var(--pine2) 55%,#33604f 100%);color:#f2efe6;border-bottom:3px solid var(--brass);position:relative;z-index:40}
+header.top::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 2px,transparent 2px 9px)}
+.brand{display:flex;align-items:center;gap:12px;position:relative}
+.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--jade),var(--wa));display:grid;place-items:center;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+.brand .mark svg{width:22px;height:22px}
+.brand h1{font-family:var(--serif);font-size:21px;letter-spacing:.5px}
+.brand small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--brass2);text-transform:uppercase}
+.agentchip{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.09);border:1px solid rgba(217,180,91,.4);border-radius:22px;padding:5px 14px 5px 6px;position:relative}
+.agentchip .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brass),var(--amber));color:var(--pine);display:grid;place-items:center;font-weight:800;font-size:14px}
+.agentchip b{font-size:13px}
+.agentchip span{font-size:10.5px;color:#cfe0d8;display:block}
+.topacts{display:flex;gap:8px;position:relative;flex-wrap:wrap;justify-content:flex-end}
+.tbtn{border:1px solid rgba(217,180,91,.45);background:rgba(255,255,255,.08);color:#f2efe6;border-radius:18px;padding:7px 14px;font-size:12.5px;font-weight:600;transition:.15s}
+.tbtn:hover{background:var(--brass);color:var(--pine);transform:translateY(-1px)}
+.tbtn.warn{border-color:rgba(217,79,61,.6)}
+.tbtn.warn:hover{background:var(--red);color:#fff}
 
-  .workspace-grid { flex: 1; display: grid; grid-template-columns: 300px minmax(460px, 1fr) 340px; gap: 16px; min-height: 0; padding: 16px; }
+main.ws{flex:1;min-height:0;display:grid;grid-template-columns:288px minmax(430px,1fr) 348px;gap:14px;padding:14px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh1);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.colhead{flex:none;padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--surface2)}
+.colhead h2{font-family:var(--serif);font-size:16.5px;color:var(--pine)}
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:4px 10px;font-size:11.5px;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--pine);color:#fff;box-shadow:var(--sh1)}
 
-  .col-threads, .col-dialogue, .col-context { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); }
+#threadList{flex:1;overflow-y:auto;padding:8px 10px 12px}
+.thread{display:flex;gap:10px;padding:11px 10px;border-radius:14px;border:1px solid transparent;cursor:pointer;position:relative;transition:.15s;margin:4px 0}
+.thread:hover{background:var(--surface2)}
+.thread.on{background:linear-gradient(120deg,#eef5ef,#f7f1e2);border-color:var(--line);box-shadow:var(--sh1)}
+.thread.on::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--brass)}
+.thread.drag{opacity:.4}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;box-shadow:inset 0 -6px 12px rgba(0,0,0,.14)}
+.av.sm{width:34px;height:34px;font-size:14px}
+.tbody{flex:1;min-width:0}
+.trow{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.tname{font-size:14px;font-weight:700}
+.ttime{font-size:10.5px;color:var(--muted)}
+.tprev{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tags{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:700;border-radius:9px;padding:2px 7px}
+.tag.lang{background:#e3ecf7;color:var(--blue)}
+.tag.bud{background:#f3ead6;color:#8a6420}
+.tag.hi{background:#f9e5e1;color:var(--red)}
+.tag.lo{background:#e2f4e8;color:#1c7a44}
+.tag.hold{background:var(--red);color:#fff}
+.dragHint{flex:none;padding:7px 14px;font-size:10.5px;color:var(--muted);border-top:1px dashed var(--line)}
 
-  .threads-head { padding: 20px 20px 12px; display: flex; align-items: center; justify-content: space-between; }
-  .threads-head h2 { font-family: var(--serif); font-size: 18px; }
-  .threads-filter { font-size: 12.5px; color: var(--muted); }
-  .threads-filter span { cursor: pointer; padding: 2px 8px; border-radius: 8px; }
-  .threads-filter span.active { color: var(--pine); font-weight: 700; background: var(--brass-soft); }
-  .threads-list { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
-  .thread-item { margin: 6px 0; padding: 13px 14px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; border: 1px solid transparent; border-radius: 14px; position: relative; transition: background 0.15s, box-shadow 0.15s, border-color 0.15s; }
-  .thread-item:hover { background: var(--surface-2); }
-  .thread-item.active { background: var(--surface-2); border-color: var(--line); box-shadow: var(--shadow-sm); }
-  .thread-item.active::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; background: var(--brass); }
-  .thread-avatar { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--line); }
-  .thread-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .thread-content { flex: 1; min-width: 0; }
-  .thread-row1 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
-  .thread-name { font-size: 15px; font-weight: 700; }
-  .thread-badge-human { font-size: 10.5px; color: var(--danger); background: #F9E9E5; border-radius: 8px; padding: 1px 8px; font-weight: 600; margin-left: 4px; }
-  .thread-time { font-size: 12px; color: var(--muted); }
-  .thread-preview { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .thread-dot { width: 7px; height: 7px; background: var(--brass); border-radius: 50%; position: absolute; right: 16px; bottom: 18px; }
+#convHead{flex:none;padding:12px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--surface2);background:linear-gradient(90deg,#fbfaf6,#f4f1e6)}
+#convHead .meta{flex:1;min-width:0}
+#convHead .nm{font-family:var(--serif);font-size:16px}
+#convHead .mt{font-size:11.5px;color:var(--muted)}
+#stream{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;max-width:88%}
+.row.vis{align-self:flex-start}
+.row.agt{align-self:flex-end;flex-direction:row-reverse;max-width:92%}
+.bub{padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.65;box-shadow:var(--sh1)}
+.row.vis .bub{background:var(--surface2);border-top-left-radius:3px}
+.row.agt .bub{background:linear-gradient(135deg,#e8f3ec,#f6efdd);border:1px solid #dfe8dc;border-top-right-radius:3px}
+.src{display:inline-block;font-size:10px;font-weight:700;border-radius:8px;padding:1px 7px;margin-top:6px}
+.src.ai{background:#e2f4e8;color:#1c7a44}
+.src.human{background:#e3ecf7;color:var(--blue)}
+.src.mock{background:#eee;color:#777}
+.src.fail{background:#f9e5e1;color:var(--red)}
+.trl{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:10px;background:#f3ead6;color:#8a6420;border-radius:8px;padding:1px 7px}
+.chip.unres{background:#f9e5e1;color:var(--red)}
+.eaa{align-self:stretch;background:linear-gradient(135deg,#fbeee7,#f7e3da);border:1px solid #eac9b8;border-left:4px solid var(--red);border-radius:14px;padding:13px 16px}
+.eaa h4{font-family:var(--serif);font-size:14px;color:var(--red);margin-bottom:6px}
+.eaa ul{list-style:none;font-size:12.5px;line-height:1.7}
+.eaa li::before{content:"• ";color:var(--red);font-weight:800}
+.eaa .clause{margin-top:6px;font-size:11px;color:#8a5a44}
+.draftbox{align-self:stretch;border:1px dashed var(--brass);background:#fbf6e8;border-radius:14px;padding:12px 14px}
+.draftbox p{font-size:13px;line-height:1.6}
+.draftbox .acts{display:flex;gap:8px;margin-top:9px;justify-content:flex-end}
+.pbtn{border:0;border-radius:16px;padding:7px 16px;font-size:12.5px;font-weight:700;background:var(--pine);color:#fff;transition:.15s}
+.pbtn:hover{background:var(--jade);transform:translateY(-1px)}
+.pbtn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.pbtn.ghost:hover{border-color:var(--brass);color:var(--brass)}
+.pbtn.red{background:var(--red)}
+.pbtn.red:hover{background:#b93a2a}
 
-  .dialogue-head { height: 70px; padding: 0 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
-  .cur-user-info { display: flex; align-items: center; gap: 14px; }
-  .cur-avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; }
-  .cur-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .cur-name { font-family: var(--serif); font-size: 17px; }
-  .cur-meta { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
-  .dialogue-head-time { font-size: 13px; color: var(--muted); }
-  .dialogue-stream { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.pcard{align-self:stretch;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh2)}
+.pcard .img{position:relative;height:172px;background:linear-gradient(135deg,var(--pine2),var(--jade))}
+.pcard .img svg{width:100%;height:100%;display:block}
+.pcard .note{position:absolute;top:9px;left:9px;background:rgba(16,32,27,.62);color:#fff;font-size:10px;padding:3px 9px;border-radius:14px;backdrop-filter:blur(3px)}
+.pcard .st{position:absolute;top:9px;right:9px;font-size:11px;font-weight:800;padding:3px 11px;border-radius:14px;color:#fff}
+.pcard .st.active{background:var(--wa);color:var(--pine)}
+.pcard .st.reserved{background:#e67e22}
+.pcard .st.sold{background:var(--muted)}
+.pcard .info{padding:12px 15px 4px}
+.pcard .bn{font-size:16.5px;font-weight:800}
+.pcard .ad{font-size:12px;color:var(--muted);margin-top:2px}
+.pcard .stats{display:flex;margin-top:10px;border-top:1px solid var(--surface2);border-bottom:1px solid var(--surface2);background:linear-gradient(180deg,#fbfdf9,#f3f8f1)}
+.pcard .stat{flex:1;text-align:center;padding:9px 4px}
+.pcard .stat .k{font-size:10px;color:var(--muted)}
+.pcard .stat .v{font-size:13px;font-weight:800;margin-top:2px}
+.pcard .stat .v.pr{color:var(--red);font-size:15px}
+.pcard .prof{padding:11px 15px}
+.pcard .pt{font-size:10.5px;font-weight:800;letter-spacing:1.4px;color:var(--jade);margin-bottom:7px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 9px}
+.pitem{display:flex;gap:6px;background:#f4faf6;border:1px solid #e0efe6;border-radius:10px;padding:6px 8px}
+.pitem .ic{font-size:14px}
+.pitem .tx{font-size:11px;line-height:1.4;color:#3c4a45}
+.pitem .tx b{display:block;font-size:10px;color:var(--jade)}
+.pcard .ft{background:#f7f5ef;border-top:1px solid var(--surface2);padding:9px 15px;font-size:11px;color:var(--muted);font-style:italic}
+#convFoot{flex:none;display:flex;gap:10px;padding:12px 16px;border-top:1px solid var(--surface2);background:#fbfaf6}
+#convFoot input{flex:1;border:1px solid var(--line);border-radius:20px;padding:10px 16px;font-size:13.5px;background:var(--surface)}
+#convFoot input:focus{border-color:var(--jade);box-shadow:0 0 0 3px rgba(18,140,126,.14);outline:none}
 
-  .chat-msg-row { display: flex; align-items: flex-start; gap: 12px; max-width: 86%; }
-  .chat-msg-row.visitor-row { align-self: flex-start; }
-  .chat-msg-row.agent-row { align-self: flex-start; width: 100%; max-width: 100%; }
-  .chat-bubble-visitor { background: var(--visitor); padding: 12px 16px; border-radius: 4px 16px 16px 16px; font-size: 14px; line-height: 1.65; }
-  .agent-bubble { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; border-radius: 16px 4px 16px 16px; font-size: 14px; line-height: 1.65; box-shadow: var(--shadow-sm); }
-  .msg-card { background: var(--surface-2); border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px; font-size: 13.5px; line-height: 1.6; }
+#stockCol .scroll{flex:1;overflow-y:auto}
+.filters{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:7px;border-bottom:1px solid var(--surface2)}
+.filters input,.filters select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;font-size:12px;background:var(--surface2);width:100%}
+.filters .full{grid-column:1/3}
+.frow{display:flex;gap:7px;align-items:center}
+.count{font-size:11px;color:var(--muted)}
+.views{padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px dashed var(--line)}
+.views .vchip{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:3px 10px;font-size:11px;font-weight:600;color:var(--pine)}
+.views .vchip:hover{border-color:var(--brass)}
+.views .vchip .x{color:var(--red);margin-left:5px;font-weight:800}
+.views input{border:1px solid var(--line);border-radius:12px;padding:3px 9px;font-size:11px;width:96px}
+.bulkbar{display:none;padding:8px 14px;background:linear-gradient(90deg,#f3ead6,#fbf6e8);border-bottom:1px solid var(--line);gap:7px;align-items:center;font-size:11.5px}
+.bulkbar.on{display:flex}
+#propList{padding:10px 14px}
+.prop{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:.15s;position:relative;background:var(--surface)}
+.prop:hover{box-shadow:var(--sh1);border-color:var(--brass)}
+.prop.sel{border-color:var(--jade);box-shadow:0 0 0 2px rgba(18,140,126,.2)}
+.prop.closed{opacity:.55}
+.prop .r1{display:flex;gap:8px;align-items:flex-start}
+.prop .ck{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--jade)}
+.prop .tt{font-size:13.5px;font-weight:700;flex:1}
+.prop .pr{font-size:12.5px;font-weight:800;color:var(--pine);margin:3px 0}
+.prop .ds{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);gap:8px}
+.prop .send{color:var(--jade);font-weight:700;white-space:nowrap}
+.prop .closedTx{color:var(--red);font-weight:700;font-size:11px}
+#profileBox{padding:12px 16px;border-top:1px solid var(--surface2)}
+#profileBox h3{font-family:var(--serif);font-size:14.5px;color:var(--pine);margin-bottom:10px}
+.metric{margin-bottom:10px}
+.metric .mr{display:flex;justify-content:space-between;font-size:12px}
+.metric .mr b{color:var(--pine)}
+.metric .md{font-size:11px;color:var(--muted);margin:2px 0 4px}
+.metric .bar{height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.metric .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),var(--brass))}
+.amen{margin-top:8px}
+.amen .at{font-size:11px;font-weight:800;color:var(--jade);margin-bottom:3px}
+.amen .ai{font-size:11px;color:var(--muted);line-height:1.6}
 
-  .eaa-card { background: linear-gradient(135deg, var(--eaa-grad-1), var(--eaa-grad-2)); border: 1px solid var(--eaa-line); border-radius: 16px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; position: relative; box-shadow: var(--shadow-sm); }
-  .eaa-card::before { content: ""; position: absolute; left: 12px; top: 16px; bottom: 16px; width: 3.5px; background: var(--brass); border-radius: 2px; }
-  .eaa-card-content { margin-left: 14px; }
-  .eaa-card-title { font-family: var(--serif); font-size: 15px; font-weight: 700; margin-bottom: 8px; }
-  .eaa-card-list { list-style: none; font-size: 13.5px; line-height: 1.65; }
-  .eaa-card-list li::before { content: "• "; font-weight: bold; }
+#scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.2s;z-index:60}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);background:var(--surface);z-index:70;transform:translateX(102%);transition:.25s cubic-bezier(.2,.8,.2,1);box-shadow:var(--sh2);display:flex;flex-direction:column}
+#drawer.on{transform:none}
+#drawer .dh{flex:none;padding:16px 20px;border-bottom:1px solid var(--surface2);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#fbfaf6,#f4f1e6)}
+#drawer .dh h3{font-family:var(--serif);font-size:17px;color:var(--pine)}
+#drawer .db{flex:1;overflow-y:auto;padding:16px 20px}
+#drawer .df{flex:none;padding:12px 20px;border-top:1px solid var(--surface2);display:flex;gap:8px;justify-content:flex-end}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;background:var(--surface2)}
+.fld textarea{height:70px;resize:vertical}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--surface2)}
+.kv b{color:var(--pine)}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+.modal.on{display:flex}
+.mbox{background:var(--surface);border-radius:20px;width:min(620px,96vw);max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--sh2);overflow:hidden}
+.mh{padding:15px 22px;border-bottom:1px solid var(--surface2);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#fbfaf6,#f4f1e6)}
+.mh h3{font-family:var(--serif);font-size:17px;color:var(--pine)}
+.mb{padding:16px 22px;overflow-y:auto;font-size:13px;line-height:1.7;color:#3c4a45}
+.mb textarea{width:100%;height:96px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12.5px;background:var(--surface2);margin:8px 0}
+.audit{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:11.5px;margin-bottom:8px}
+.audit .ah{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px}
+.audit b{color:var(--pine)}
+.rev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.rev .rt{font-size:12.5px;margin-bottom:7px}
+.rev .ra{display:flex;gap:7px}
+.xbtn{border:0;background:transparent;font-size:20px;color:var(--muted);line-height:1}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:#f2efe6;border:1px solid var(--brass);border-radius:14px;padding:10px 18px;font-size:13px;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:90;box-shadow:var(--sh2)}
+#toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast button{border:0;background:var(--brass);color:var(--pine);border-radius:9px;padding:4px 12px;font-weight:800;font-size:12px}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:12.5px}
 
-  .agent-msg-box { flex: 1; display: flex; flex-direction: column; gap: 14px; }
-  .agent-draft-text { font-size: 14.5px; line-height: 1.65; }
-  .btn-confirm-send { align-self: flex-end; background: var(--pine); color: #FFFFFF; border: none; padding: 10px 22px; font-size: 14px; font-weight: 600; border-radius: 22px; cursor: pointer; box-shadow: var(--primary-shadow); }
-  .btn-confirm-send:hover { background: var(--pine-2); }
-
-  .dialogue-footer { height: 66px; border-top: 1px solid var(--line); padding: 0 20px; display: flex; align-items: center; gap: 14px; }
-  .input-hint-wrap { flex: 1; display: flex; align-items: center; }
-  .input-hint-wrap input { width: 100%; border: none; outline: none; font-size: 14px; background: transparent; }
-  .input-actions { display: flex; align-items: center; gap: 12px; }
-  .btn-primary-send { background: var(--pine); color: #FFFFFF; border: none; padding: 9px 20px; font-size: 14px; border-radius: 20px; cursor: pointer; box-shadow: var(--primary-shadow); }
-  .btn-primary-send:hover { background: var(--pine-2); }
-
-  .context-sec-prop { padding: 18px 18px 8px; }
-  .prop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .prop-header h3 { font-family: var(--serif); font-size: 17px; }
-  .stock-tabs { display: flex; gap: 6px; padding: 0 18px 12px; }
-  .stock-tab { border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; padding: 5px 13px; border-radius: 16px; cursor: pointer; color: var(--ink-2); }
-  .stock-tab.active { background: var(--pine); color: #FFFFFF; border-color: var(--pine); }
-  #propertyList { padding: 0 18px; }
-  .prop-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; margin-bottom: 12px; transition: box-shadow 0.15s; }
-  .prop-item:hover { box-shadow: var(--shadow-sm); }
-  .prop-title { font-size: 14.5px; font-weight: 700; }
-  .prop-price { font-size: 13.5px; margin: 4px 0; font-weight: 600; color: var(--pine); }
-  .prop-desc-line { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-2); gap: 10px; }
-  .prop-link-send { color: var(--pine); font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .prop-closed { opacity: 0.55; }
-  .prop-badge { font-size: 11px; color: var(--muted); font-weight: 500; }
-  .prop-status-closed { font-size: 12px; color: var(--danger); font-weight: 600; white-space: nowrap; }
-  .prop-empty { font-size: 13px; color: var(--muted); padding: 12px 0; }
-
-  .prop-search { padding: 0 18px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .prop-search-row { display: flex; gap: 8px; }
-  .prop-search input, .prop-search select {
-    width: 100%; border: 1px solid var(--line); background: var(--surface-2);
-    border-radius: 10px; padding: 7px 10px; font-size: 12.5px; color: var(--ink); outline: none;
-  }
-  .prop-search input:focus, .prop-search select:focus { border-color: var(--brass); }
-  .prop-search-row .btn-pill-light { flex: none; padding: 6px 12px; }
-  .prop-result-count { font-size: 12px; color: var(--muted); }
-
-  .context-sec-estate { padding: 18px; flex: 1; }
-  .estate-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .estate-header h3 { font-family: var(--serif); font-size: 17px; }
-  .btn-pill-light { border: 1px solid var(--line); background: #FFFFFF; font-size: 12.5px; padding: 5px 13px; border-radius: 16px; cursor: pointer; font-weight: 500; color: var(--ink-2); }
-  .btn-pill-light:hover { border-color: var(--brass); color: var(--brass); }
-  .estate-sub-title { font-family: var(--serif); font-size: 14.5px; font-weight: 700; margin-bottom: 16px; }
-  .metric-group { display: flex; flex-direction: column; gap: 16px; }
-  .metric-item { display: flex; flex-direction: column; gap: 6px; }
-  .metric-row-text { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
-  .metric-label-val { font-weight: 600; }
-  .metric-label-val span { font-weight: 500; margin-left: 6px; }
-  .metric-detail { color: var(--ink-2); font-size: 12.5px; }
-  .metric-bar-bg { height: 5px; background: linear-gradient(90deg, var(--pine), var(--brass)); border-radius: 3px; }
-
-  .draft-tag { display: inline-block; font-size: 11px; color: var(--brass); background: var(--brass-soft); border-radius: 10px; padding: 2px 9px; margin-left: 6px; font-weight: 600; }
-  .msg-translation { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
-  .msg-terms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .term-chip { font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px 8px; color: var(--ink-2); }
-  .term-chip em { font-style: normal; color: var(--brass); margin-left: 5px; }
-  .msg-issues { font-size: 12px; color: var(--danger); margin-top: 6px; }
-  .msg-badge { display: inline-block; font-size: 11px; color: var(--pine); background: var(--brass-soft); border-radius: 10px; padding: 2px 9px; margin-top: 6px; font-weight: 600; }
-  .review-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .review-meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .review-text { font-size: 13.5px; margin-bottom: 8px; }
-  .review-actions { display: flex; gap: 8px; }
-  .review-actions button { border: 1px solid var(--line); background: #fff; font-size: 12.5px; padding: 5px 14px; border-radius: 16px; cursor: pointer; }
-  .review-actions button:first-child { color: var(--pine); border-color: var(--pine); }
-  .review-actions button:hover { background: var(--surface-2); }
-
-  .modal-overlay { position: fixed; inset: 0; background: rgba(23, 28, 26, 0.42); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1000; }
-  .modal-overlay.open { display: flex; }
-  .modal-box { background: #FFFFFF; border-radius: 22px; width: 90%; max-width: 600px; max-height: 85vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-md); }
-  .modal-header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-  .modal-header h4 { font-family: var(--serif); font-size: 17px; }
-  .modal-body { padding: 20px 24px; overflow-y: auto; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
-  .modal-body textarea { width: 100%; height: 100px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-family: inherit; font-size: 13px; margin: 10px 0; outline: none; background: var(--surface-2); }
-  .modal-body input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-size: 13px; margin-top: 10px; background: var(--surface-2); }
-  .modal-close-btn { border: none; background: transparent; font-size: 20px; cursor: pointer; color: var(--muted); }
-  .audit-box { background: var(--surface-2); border: 1px solid var(--line); padding: 14px; border-radius: 14px; font-size: 12.5px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .guide-roles { display: flex; gap: 10px; }
-  .guide-role { flex: 1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; }
-  .guide-steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; }
-  .guide-steps li::marker { color: var(--brass); font-weight: 700; }
-  .guide-boundary { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 12.5px; line-height: 1.7; }
-
-  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #FFFFFF; padding: 11px 24px; border-radius: 24px; font-size: 13.5px; box-shadow: var(--shadow-md); display: none; z-index: 2000; }
+body.clientview main.ws{grid-template-columns:1fr}
+body.clientview #threadsCol,body.clientview #stockCol{display:none}
+body.clientview #convCol{max-width:520px;margin:0 auto;width:100%}
+body.clientview .internal{display:none!important}
+@media (max-width:1080px){
+  main.ws{grid-template-columns:240px 1fr;grid-auto-rows:minmax(0,1fr)}
+  #stockCol{grid-column:1/3;max-height:44vh}
+}
+@media (max-width:760px){
+  main.ws{grid-template-columns:1fr;overflow-y:auto}
+  .col{max-height:none}
+  #threadsCol{max-height:34vh}
+  #convCol{min-height:60vh}
+  header.top{height:auto;padding:10px 14px;flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
-
-<header class="top-nav">
-  <div class="brand-group">
-    <div class="brand-logo">Jojo</div>
-    <div class="brand-sub">代理工作台（客服端）· 28Hse / House730</div>
+<header class="top">
+  <div class="brand">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z" fill="#10201b"/></svg></div>
+    <div><h1>HK-NEST</h1><small>Trilingual Reception · 28Hse / House730</small></div>
   </div>
-  <div class="nav-actions">
-    <button class="nav-btn" id="btnGuide">演示指引</button>
-    <button class="nav-btn" id="btnCoop">行家群录盘</button>
-    <button class="nav-btn" id="btnCompliance">合规记录</button>
-    <button class="nav-btn" id="btnVisitor">访客链接</button>
-    <button class="nav-btn" id="btnReset" title="清空本地数据，恢复初始演示数据">重置演示数据</button>
-    <div class="theme-picker" id="themePicker" role="group" aria-label="界面配色切换"></div>
-    <div class="avatar-wrap avatar-initials" title="Jojo (持牌代理)" style="background: var(--pine); color: #E9F0EC;">J</div>
+  <div class="agentchip">
+    <div class="av">茵</div>
+    <div><b>茵梦 · Yinmeng Wong</b><span>持牌地产代理 · EAA E-408821（演示占位）</span></div>
+  </div>
+  <div class="topacts">
+    <button class="tbtn" id="btnAudit">合规审计留痕</button>
+    <button class="tbtn" id="btnCoop">行家群录盘</button>
+    <button class="tbtn" id="btnExport">导出留痕</button>
+    <button class="tbtn warn" id="btnReset">重置演示</button>
   </div>
 </header>
 
-<div class="workspace-grid">
-  <aside class="col-threads">
-    <div class="threads-head">
-      <h2>会话</h2>
-      <div class="threads-filter">
-        <span data-filter="all" class="active">全部</span> /
-        <span data-filter="ai">自动</span> /
-        <span data-filter="human">待跟进</span>
+<main class="ws">
+  <aside class="col" id="threadsCol">
+    <div class="colhead"><h2>会话</h2>
+      <div class="seg" id="threadFilter">
+        <button data-f="all" class="on">全部</button><button data-f="ai">自动</button><button data-f="human">待跟进</button>
       </div>
     </div>
-    <div class="threads-list" id="threadContainer"></div>
+    <div id="threadList"></div>
+    <div class="dragHint">拖拽会话可调整优先次序 · 头像即客户姓名</div>
   </aside>
 
-  <main class="col-dialogue">
-    <div class="dialogue-head">
-      <div class="cur-user-info">
-        <div class="cur-avatar" id="curAvatar"></div>
-        <div>
-          <div class="cur-name" id="curNameText"></div>
-          <div class="cur-meta" id="curMetaText"></div>
-        </div>
-      </div>
-      <div class="dialogue-head-time" id="curTimeText"></div>
-    </div>
-
-    <div class="dialogue-stream" id="dialogueStream"></div>
-
-    <div class="dialogue-footer">
-      <div class="input-hint-wrap">
-        <input type="text" id="agentInput" placeholder="简体中文 · 繁體粵語 · English" />
-      </div>
-      <div class="input-actions">
-        <button class="btn-primary-send" id="btnSend">发送</button>
+  <section class="col" id="convCol">
+    <div id="convHead">
+      <div class="av sm" id="curAv"></div>
+      <div class="meta"><div class="nm" id="curName"></div><div class="mt" id="curMeta"></div></div>
+      <div class="seg" id="viewSeg">
+        <button data-v="agent" class="on">代理视角</button><button data-v="client">客户预览</button>
       </div>
     </div>
-  </main>
+    <div id="stream"></div>
+    <div id="convFoot">
+      <input id="msgInput" placeholder="以代理身份回复…（客户预览模式下以客户身份发送）">
+      <button class="pbtn" id="btnSend">发送</button>
+    </div>
+  </section>
 
-  <aside class="col-context">
-    <section class="context-sec-prop">
-      <div class="prop-header">
-        <h3>房源</h3>
+  <aside class="col" id="stockCol">
+    <div class="colhead"><h2>房源库</h2>
+      <div class="seg" id="stockTab">
+        <button data-t="active" class="on">在盘</button><button data-t="closed">已租/售</button><button data-t="all">全部</button>
       </div>
-      <div class="stock-tabs">
-        <button class="stock-tab active" data-stock-tab="active">在盘</button>
-        <button class="stock-tab" data-stock-tab="closed">已租/已售</button>
-        <button class="stock-tab" data-stock-tab="all">全部</button>
+    </div>
+    <div class="scroll">
+      <div class="filters">
+        <input class="full" id="fKw" placeholder="搜索大厦 / 地址 / 配套 / 客群">
+        <select id="fDist"><option value="">全部地段</option></select>
+        <select id="fType"><option value="">全部户型</option><option value="suite">套房</option><option value="studio">开放 / studio</option><option value="two">两房 / 2x1</option></select>
+        <input id="fMin" type="number" placeholder="最低月租" min="0">
+        <input id="fMax" type="number" placeholder="最高月租" min="0">
+        <select id="fSort" class="full"><option value="asc">租金 ↑</option><option value="desc">租金 ↓</option><option value="area">面积 ↓</option></select>
+        <div class="frow full"><span class="count" id="fCount"></span><button class="pbtn ghost" id="fReset" style="margin-left:auto;padding:4px 12px;font-size:11px">重置筛选</button></div>
       </div>
-      <div class="prop-search">
-        <input type="text" id="searchKeyword" placeholder="搜索屋苑 / 大厦 / 配套 / 目标客群" autocomplete="off" />
-        <div class="prop-search-row">
-          <select id="searchDistrict" aria-label="地段筛选"><option value="">全部地段</option></select>
-          <select id="searchRoomType" aria-label="户型筛选">
-            <option value="">全部户型</option>
-            <option value="suite">套房</option>
-            <option value="studio">开放 / studio</option>
-            <option value="two">两房 / 2x1</option>
-          </select>
-        </div>
-        <div class="prop-search-row">
-          <input type="number" id="searchMinPrice" placeholder="最低月租" min="0" />
-          <input type="number" id="searchMaxPrice" placeholder="最高月租" min="0" />
-          <button type="button" class="btn-pill-light" id="btnResetSearch">重置</button>
-        </div>
-        <div class="prop-result-count" id="propCount"></div>
+      <div class="views" id="viewsRow"></div>
+      <div class="bulkbar" id="bulkBar">
+        <span id="bulkCount"></span>
+        <button class="pbtn" id="bulkPush" style="padding:4px 12px;font-size:11px">推送所选</button>
+        <button class="pbtn red" id="bulkDel" style="padding:4px 12px;font-size:11px">删除所选</button>
+        <button class="pbtn ghost" id="bulkClear" style="padding:4px 12px;font-size:11px">清除</button>
       </div>
-      <div id="propertyList"></div>
-    </section>
-
-    <section class="context-sec-estate">
-      <div class="estate-header">
-        <h3>屋苑周边画像</h3>
-        <button class="btn-pill-light" id="sendEstateBtn">发给客户</button>
-      </div>
-      <div id="estateProfile" data-estate="太古城"></div>
-    </section>
+      <div id="propList"></div>
+      <div id="profileBox"></div>
+    </div>
   </aside>
-</div>
+</main>
 
-<div class="modal-overlay" id="coopModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h4>WhatsApp 行家群放盘一键解析</h4>
-      <button class="modal-close-btn">×</button>
-    </div>
-    <div class="modal-body">
-      <p>直接粘贴同行在群里转发的放盘短讯，系统自动提取屋苑、面积及租售意向：</p>
-      <textarea id="coopText" placeholder="例如：太古城 冠天閣 高層 兩房 實用592呎 租24000 包差餉地租 有鎖匙"></textarea>
-      <button class="btn-primary-send" id="btnParseCoop" style="width:100%;margin-top:8px;">一键录入房源库</button>
-    </div>
+<div id="scrim"></div>
+<aside id="drawer">
+  <div class="dh"><h3 id="dwTitle">房源详情</h3><button class="xbtn" id="dwClose">×</button></div>
+  <div class="db" id="dwBody"></div>
+  <div class="df">
+    <button class="pbtn ghost" id="dwDelete">删除</button>
+    <button class="pbtn" id="dwPush">推送给客户</button>
+    <button class="pbtn" id="dwSave">保存修改</button>
   </div>
-</div>
+</aside>
 
-<div class="modal-overlay" id="complianceModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h4>EAA 监管留痕与粤英对照</h4>
-      <button class="modal-close-btn">×</button>
-    </div>
-    <div class="modal-body">
-      <p style="margin-bottom:12px;"><strong>持牌地产代理编号：</strong>E-408821 (Jojo)</p>
-      <div class="audit-box" id="auditList"></div>
-      <p style="margin:12px 0 8px;"><strong>自动回复复盘队列</strong></p>
-      <div class="audit-box" id="reviewQueue"></div>
-      <p><strong>三语术语规范：</strong></p>
-      <div id="termsList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
-    </div>
+<div class="modal" id="auditModal"><div class="mbox">
+  <div class="mh"><h3>EAA 监管留痕 · 复盘队列 · 术语规范</h3><button class="xbtn" data-close="auditModal">×</button></div>
+  <div class="mb" id="auditBody"></div>
+</div></div>
+
+<div class="modal" id="coopModal"><div class="mbox">
+  <div class="mh"><h3>WhatsApp 行家群放盘一键解析</h3><button class="xbtn" data-close="coopModal">×</button></div>
+  <div class="mb">
+    <p>粘贴同行群内放盘短讯，系统提取地段 / 大厦 / 面积 / 租金并录入房源库（mock 解析，不触碰平台接口）：</p>
+    <textarea id="coopText" placeholder="例如：尖沙咀 嘉芬大廈 A2室 E房 studio 實用170呎 租11500 有電梯 拎包入住"></textarea>
+    <button class="pbtn" id="btnParse" style="width:100%">一键录入房源库</button>
+    <div id="parseOut" style="margin-top:10px"></div>
   </div>
-</div>
+</div></div>
 
-<div class="modal-overlay" id="visitorModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h4>访客端链接</h4>
-      <button class="modal-close-btn">×</button>
-    </div>
-    <div class="modal-body">
-      <p>把以下链接发给客户，可在访客页打开当前会话；代理发出的中文消息会按客户语言显示对应译文（本地词库兜底，未命中片段标注「待翻译」）：</p>
-      <input type="text" id="visitorLink" readonly />
-    </div>
-  </div>
-</div>
+<div id="toast"><span id="toastTx"></span><button id="toastUndo" style="display:none">撤销</button></div>
 
-<div class="modal-overlay" id="guideModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h4>演示指引 · 这套系统在做什么</h4>
-      <button class="modal-close-btn">×</button>
-    </div>
-    <div class="modal-body">
-      <p style="margin-bottom:10px;">这是一个香港地产 <strong>三语接待工作台（MVP 原型）</strong>，完整演示：客户咨询 → 合规分级 → 自动 / 人工回复 → 推送房源与周边画像 → 留痕复盘 的闭环。</p>
-
-      <div class="guide-roles">
-        <div class="guide-role"><strong>客服端（本页）</strong><br/>代理内部使用：会话分流、合规拦截、推房源 / 画像、复盘留痕、录盘。</div>
-        <div class="guide-role"><strong>客户端（访客链接）</strong><br/>客户只看到对话和输入框，看不到房源库、合规规则与后台留痕。</div>
-      </div>
-
-      <p style="margin:14px 0 8px;"><strong>推荐演示顺序（约 2 分钟）</strong></p>
-      <ol class="guide-steps">
-        <li>左侧点击任意客户，中间查看对话；右上角四个色板可切换界面配色。</li>
-        <li>点右上「访客链接」复制，新标签页打开客户端，发一句“请问这套还在吗？”；回到本页可看到 AI 自动回复（标记「待复盘」）。</li>
-        <li>打开「合规记录」：上方是监管审计留痕，下方是自动回复复盘队列，可点「无误 / 标记有误」。</li>
-        <li>在右侧房源区按地段、月租区间、户型、关键词检索匹配客户需求的房源，点「在盘 | 发送」推给客户；画像区点「发给客户」推送周边五维画像。</li>
-        <li>在客户端发敏感句“我想落訂，係咪凶宅？”→ 系统自动转人工，不自动回复。</li>
-        <li>选英文客户 David Miller，客服端用中文回复，客户端收到对应英文译文。</li>
-      </ol>
-
-      <p style="margin:14px 0 8px;"><strong>当前版本边界（如实说明）</strong></p>
-      <div class="guide-boundary">
-        AI 草稿、翻译、消息渠道均为<strong>本地 mock / 词库兜底</strong>，未接真实大模型与外部 API；房源为导入的演示数据，存于浏览器本地。接真实服务时只需替换对应适配器，界面与流程不变。测试页 <code>tests.html</code> 共 37 项验收 / 回归用例。
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<style data-hk>
-  ::-webkit-scrollbar{width:10px;height:10px}
-  ::-webkit-scrollbar-track{background:#0e1b18}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(#128c7e,#25d366);border-radius:8px;border:2px solid #0e1b18}
-  ::-webkit-scrollbar-thumb:hover{background:#25d366}
-  #hkConsole{position:fixed;left:14px;bottom:14px;z-index:9998;background:#0e1b18;color:#e8f5f0;border:1px solid #1d3a33;border-radius:14px;padding:12px 14px;width:230px;box-shadow:0 12px 32px rgba(0,0,0,.45);font:12px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
-  #hkConsole h4{margin:0 0 8px;font-size:12px;letter-spacing:2px;color:#25d366}
-  #hkConsole label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
-  #hkConsole select,#hkConsole input[type=range]{accent-color:#25d366;background:#12241f;color:#e8f5f0;border:1px solid #1d3a33;border-radius:6px;padding:2px 4px;font-size:12px}
-  #hkConsole .row{display:flex;gap:6px;margin-top:8px}
-  #hkConsole button{flex:1;background:#128c7e;color:#fff;border:0;border-radius:8px;padding:6px 0;cursor:pointer;font-size:12px}
-  #hkConsole button:hover{background:#25d366;color:#0e1b18}
-  #hkPicker{position:fixed;right:14px;bottom:70px;z-index:9998;width:320px;max-height:60vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.3);padding:12px;display:none;font:13px/1.5 -apple-system,"PingFang TC",sans-serif}
-  #hkPicker .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-  #hkPicker input,#hkPicker select{border:1px solid #d8e5e0;border-radius:8px;padding:5px 6px;font-size:12px;width:100%}
-  #hkPicker .item{border:1px solid #e3efe9;border-radius:10px;padding:8px;margin:6px 0;cursor:pointer}
-  #hkPicker .item:hover{border-color:#25d366;background:#f2fbf7}
-  #hkPicker .item b{color:#075e54}
-  #hkPicker .price{color:#d9534f;font-weight:700}
-  #hkToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#0e1b18;color:#e8f5f0;border:1px solid #25d366;border-radius:10px;padding:8px 14px;font-size:13px;display:none;gap:10px;align-items:center}
-  #hkToast button{background:#25d366;border:0;border-radius:6px;padding:3px 10px;cursor:pointer}
-</style>
-<script data-hk>
+<script>
 (function(){
-  if(window.__hkBridge){window.__hkBridge();}
-  var BC=('BroadcastChannel' in window)?new BroadcastChannel('hk_nest_channel'):null;
-  var CFG={avatar:'micah',photos:true,lang:'yue',compliance:true,autoReply:true,theme:'paper'};
-  var SENT=[];
-  var BRAND='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#128c7e"/><stop offset="1" stop-color="#25d366"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#g)"/><path d="M24 50 48 30l24 20v22H56V58H40v14H24Z" fill="#fff"/><circle cx="70" cy="30" r="12" fill="#ffd166"/><circle cx="66" cy="30" r="2.4" fill="#0e1b18"/><circle cx="74" cy="30" r="2.4" fill="#0e1b18"/></svg>');
-  function avatarUrl(name){
-    var n=encodeURIComponent(name||'default');
-    var bg='backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf';
-    if(CFG.avatar==='brandless')return 'https://api.dicebear.com/7.x/shapes/svg?seed='+n+'&'+bg;
-    if(CFG.avatar==='initials')return 'https://api.dicebear.com/7.x/initials/svg?seed='+n+'&'+bg+'&fontSize=40';
-    if(CFG.avatar==='bottts')return 'https://api.dicebear.com/7.x/bottts/svg?seed='+n+'&'+bg;
-    return 'https://api.dicebear.com/7.x/micah/svg?seed='+n+'&'+bg;
-  }
-  function polish(root){
-    (root||document).querySelectorAll('img[src*="dicebear"],div.avatar-initials').forEach(function(el){
-      var name=el.alt||el.textContent||'default';
-      var isAgent=/jojo|代理|agent/i.test(name);
-      var want=isAgent?BRAND:avatarUrl(name);
-      var key=CFG.avatar+'|'+name;
-      if(el.dataset.hk===key&&el.tagName==='IMG'&&el.src===want)return;
-      if(el.tagName==='DIV'){
-        var img=document.createElement('img');
-        img.className=el.className.replace('avatar-initials','');
-        img.style.cssText='border-radius:50%;object-fit:cover;background:#fff;width:40px;height:40px';
-        img.alt=name;img.src=want;img.dataset.hk=key;
-        el.replaceWith(img);
-      }else{el.src=want;el.dataset.hk=key;el.style.borderRadius='50%';el.style.objectFit='cover';}
-    });
-  }
-  var raf=0;
-  var obs=new MutationObserver(function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;polish();ensureNav();});});
-  obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','class']});
-  function ensureNav(){
-    if(document.getElementById('hkOpenVisitor'))return;
-    var els=[].slice.call(document.querySelectorAll('button,a,span,div'));
-    var anchor=els.find(function(e){var t=(e.textContent||'').trim();return t.indexOf('演示指引')>-1&&t.length<10;});
-    if(!anchor)return;
-    var box=anchor.parentElement;
-    while(box&&box.querySelectorAll('button').length<2)box=box.parentElement;
-    box=box||anchor.parentElement;
-    var b=document.createElement('button');b.id='hkOpenVisitor';b.textContent='📱 打开客户端预览';
-    b.style.cssText='background:#25D366;color:#fff;border:0;padding:8px 14px;border-radius:18px;font-weight:700;cursor:pointer;margin-right:12px;font-size:14px';
-    b.onclick=function(){var base=location.href.substring(0,location.href.lastIndexOf('/')+1);var w=window.open(base+'visitor.html','VisitorPreview','width=430,height=880');if(!w||w.closed)window.open(base+'visitor.html','_blank');};
-    box.insertBefore(b,box.firstChild);
-    [].slice.call(box.querySelectorAll('button,a,span')).forEach(function(e){if((e.textContent||'').trim()==='访客链接')e.style.display='none';});
-    var s=document.createElement('button');s.id='hkSendCard';s.textContent='🚀 发送完整房源卡片';
-    s.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9998;background:#ff4757;color:#fff;border:0;padding:12px 18px;border-radius:26px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(255,71,87,.4);font-size:14px';
-    s.onclick=function(){var p=document.getElementById('hkPicker');p.style.display=p.style.display==='block'?'none':'block';};
-    document.body.appendChild(s);
-  }
-  var FALLBACK={listings:[
-    {id:'r1',district:'铜锣湾（Causeway Bay）',building:'泰港大厦',unit:'轩尼诗道482号 10楼C室D房',roomType:'套房 / 分间套房',areaSqft:null,price:7600,status:'active',tags:['电梯','近地铁']},
-    {id:'r5',district:'旺角',building:'旺角西洋菜南50号',unit:'6/F D房',roomType:'套房',areaSqft:130,price:7500,status:'active',tags:['拎包入住','交通枢纽']},
-    {id:'r9',district:'尖沙咀',building:'嘉芬大厦',unit:'A2室 C房',roomType:'studio',areaSqft:170,price:10000,status:'active',tags:['有匙','海景近']},
-    {id:'r3',district:'太子',building:'太子道西唐楼',unit:'3/F B房',roomType:'套房',areaSqft:150,price:6800,status:'reserved',tags:['校网31','安静']}],
-    profiles:{
-    '铜锣湾（Causeway Bay）':{transport:'步行3分钟至铜锣湾站(港岛线)',education:'12校网·邻近国际学校',shopping:'时代广场·SOGO',leisure:'维多利亚公园步行8分钟',medical:'律敦治医院',dining:'渣甸坊茶餐厅'},
-    '旺角':{transport:'步行2分钟至旺角站(荃湾/观塘线)',education:'32校网·补习集中',shopping:'朗豪坊·女人街',leisure:'麦花臣场馆',medical:'广华医院',dining:'西洋菜南街小食'},
-    '尖沙咀':{transport:'步行3-5分钟至尖沙咀/尖东站',education:'邻近语言中心·留学生集中',shopping:'海港城·K11',leisure:'星光大道海滨',medical:'伊利沙伯医院',dining:'诺士佛台餐厅'},
-    '太子':{transport:'步行5分钟至太子站',education:'31校网·名校集中',shopping:'花墟·金鱼街',leisure:'花墟公园',medical:'广华医院',dining:'荔枝角道食肆'}}};
-  var DATA=FALLBACK;
-  import('./src/data/seed.js').then(function(m){
-    if(m.seedProperties&&m.seedProperties.length){DATA.listings=m.seedProperties;}
-    if(m.seedEstateProfiles&&m.seedEstateProfiles.length){
-      DATA.profiles={};
-      m.seedEstateProfiles.forEach(function(p){
-        function dim(k){var mm=p.metrics&&p.metrics[k];if(mm&&mm.detail)return mm.detail;var a=(p.amenities||[]).find(function(x){return String(x.key||'').trim()===k;});return a&&a.items?a.items[0]:'—';}
-        DATA.profiles[p.district]={transport:dim('transport'),education:dim('education'),shopping:dim('shopping'),leisure:dim('leisure'),medical:dim('medical'),dining:dim('dining')};
-      });
-    }
-    renderPicker();
-  }).catch(function(){renderPicker();});
-  function sendCard(l){
-    var prof=DATA.profiles[l.district]||DATA.profiles[Object.keys(DATA.profiles).find(function(k){return k.indexOf(String(l.district).slice(0,2))>-1;})]||{};
-    var payload={type:'PROPERTY_CARD',listing:l,profile:{metrics:{transport:{detail:prof.transport},education:{detail:prof.education},shopping:{detail:prof.shopping},leisure:{detail:prof.leisure}},amenities:[{key:'medical',items:[prof.medical]},{key:'dining',items:[prof.dining]}]}};
-    if(BC)BC.postMessage(payload);
-    SENT.push({at:new Date().toISOString(),id:l.id,building:l.building});
-    toast('已推送「'+l.building+'」完整卡片到客户端');
-  }
-  function toast(msg,undo){
-    var t=document.getElementById('hkToast');
-    if(!t){t=document.createElement('div');t.id='hkToast';document.body.appendChild(t);}
-    t.innerHTML='';t.style.display='flex';t.appendChild(document.createTextNode(msg));
-    if(undo){var b=document.createElement('button');b.textContent='撤销';b.onclick=function(){undo();t.style.display='none';};t.appendChild(b);}
-    setTimeout(function(){t.style.display='none';},4000);
-  }
-  function renderPicker(){
-    var p=document.getElementById('hkPicker');
-    if(!p){p=document.createElement('div');p.id='hkPicker';document.body.appendChild(p);}
-    p.innerHTML='<div class="tools"><input id="hkQ" placeholder="搜索大厦 / 关键词"><select id="hkD"><option value="">全部区域</option></select><select id="hkS"><option value="asc">租金 ↑</option><option value="desc">租金 ↓</option></select><label style="grid-column:1/3;font-size:11px">租金上限 <input id="hkR" type="range" min="5000" max="25000" step="500" value="25000" style="width:100%"></label></div><div id="hkList"></div>';
-    var ds=[].concat.apply([],DATA.listings.map(function(l){return [l.district];})).filter(function(v,i,a){return a.indexOf(v)===i;});
-    var dsel=p.querySelector('#hkD');ds.forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d;dsel.appendChild(o);});
-    function draw(){
-      var q=p.querySelector('#hkQ').value.trim(),d=dsel.value,s=p.querySelector('#hkS').value,r=+p.querySelector('#hkR').value;
-      var rows=DATA.listings.filter(function(l){return (!d||l.district===d)&&l.price<=r&&(!q||(l.building+l.unit+(l.tags||[]).join('')).indexOf(q)>-1);});
-      rows.sort(function(a,b){return s==='asc'?a.price-b.price:b.price-a.price;});
-      p.querySelector('#hkList').innerHTML=rows.map(function(l,i){return '<div class="item" data-i="'+DATA.listings.indexOf(l)+'"><b>'+l.building+'</b> '+l.unit+'<br><span class="price">HK$'+l.price.toLocaleString()+'</span> · '+(l.roomType||'')+' · '+(l.areaSqft?l.areaSqft+'呎':'面积待补')+'</div>';}).join('')||'<div style="color:#999;padding:8px">无匹配房源</div>';
-      [].slice.call(p.querySelectorAll('.item')).forEach(function(el){el.onclick=function(){sendCard(DATA.listings[+el.dataset.i]);};});
-    }
-    ['hkQ','hkD','hkS','hkR'].forEach(function(id){p.querySelector('#'+id).addEventListener('input',draw);});
-    draw();
-  }
-  var c=document.createElement('div');c.id='hkConsole';
-  c.innerHTML='<h4>演示控制台</h4>'+
-   '<label>头像风格 <select id="hkAv"><option value="micah">柔和插画</option><option value="bottts">科技AI</option><option value="initials">商务首字</option><option value="brandless">几何色块</option></select></label>'+
-   '<label>房源照片 <input id="hkPh" type="checkbox" checked></label>'+
-   '<label>客户语言 <select id="hkLg"><option value="yue">繁體粵語</option><option value="hans">简体中文</option><option value="en">English</option></select></label>'+
-   '<label>合规拦截 <input id="hkCp" type="checkbox" checked></label>'+
-   '<label>自动回复 <input id="hkAr" type="checkbox" checked></label>'+
-   '<label>界面主题 <select id="hkTh"><option value="paper">纸白</option><option value="ink">墨绿</option></select></label>'+
-   '<div class="row"><button id="hkReset">重置</button><button id="hkExport">导出留痕</button></div>';
-  document.body.appendChild(c);
-  function pushCfg(){if(BC)BC.postMessage({type:'CONFIG',cfg:CFG});}
-  c.querySelector('#hkAv').onchange=function(){CFG.avatar=this.value;polish();pushCfg();};
-  c.querySelector('#hkPh').onchange=function(){CFG.photos=this.checked;pushCfg();};
-  c.querySelector('#hkLg').onchange=function(){CFG.lang=this.value;pushCfg();};
-  c.querySelector('#hkCp').onchange=function(){CFG.compliance=this.checked;pushCfg();};
-  c.querySelector('#hkAr').onchange=function(){CFG.autoReply=this.checked;pushCfg();};
-  c.querySelector('#hkTh').onchange=function(){CFG.theme=this.value;pushCfg();document.documentElement.style.filter=this.value==='ink'?'invert(.92) hue-rotate(180deg)':'';};
-  c.querySelector('#hkReset').onclick=function(){
-    var snap=localStorage.getItem('hk-nest-state-v1');
-    localStorage.removeItem('hk-nest-state-v1');
-    if(BC)BC.postMessage({type:'RESET'});
-    toast('演示数据已重置',function(){if(snap)localStorage.setItem('hk-nest-state-v1',snap);location.reload();});
-    setTimeout(function(){location.reload();},1200);
+"use strict";
+var AVC=['#1e3d34','#128c7e','#c9973b','#2f7fd1','#7d5ba6','#d94f3d'];
+function hash(s){var h=0;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function avColor(n){return AVC[hash(n)%AVC.length];}
+function avChar(n){n=String(n||'?').trim();return /[A-Za-z]/.test(n[0])?n[0].toUpperCase():n[0];}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function now(){return new Date().toISOString();}
+
+var LISTINGS=[
+{id:'r1',dist:'铜锣湾',bld:'铜锣湾轩尼诗道482号泰港大厦',unit:'10楼C室D房',type:'套房 / 分间套房（D房）',price:7600,area:null,elev:'有',amen:'免费WiFi；水电独立计费；洗衣机/书枱/微波炉；拎包入住',trans:'2分钟到铜锣湾广场；地铁6站直达港大；过海大巴15分钟到理工',high:'超大窗户、采光佳；楼下食肆密集',target:'内地留学生',status:'active',note:'原文未明确独立卫浴，待确认'},
+{id:'r5',dist:'旺角',bld:'旺角西洋菜南50號',unit:'6/F D房',type:'套房',price:7500,area:130,elev:'',amen:'全層615呎一開四，每套約130-150呎',trans:'',high:'',target:'',status:'active',note:'面积取区间下限130'},
+{id:'r6',dist:'旺角',bld:'旺角太子花園街129號',unit:'1F C房',type:'2x1（原文間隔）',price:7500,area:150,elev:'',amen:'花園街129號C房降價出7500；約150呎',trans:'',high:'',target:'',status:'active',note:'面積原文約150呎'},
+{id:'r3',dist:'旺角',bld:'旺角西洋菜南50號',unit:'6/F B房',type:'套房',price:8200,area:130,elev:'',amen:'全層615呎一開四',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r4',dist:'旺角',bld:'旺角西洋菜南50號',unit:'6/F C房',type:'套房',price:8200,area:130,elev:'',amen:'全層615呎一開四',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r2',dist:'旺角',bld:'旺角西洋菜南50號',unit:'6/F A房',type:'套房',price:8300,area:130,elev:'',amen:'全層615呎一開四',trans:'',high:'',target:'',status:'active',note:'A房未有图片被抓到'},
+{id:'r7',dist:'旺角',bld:'旺角國際大廈7/F 137號室',unit:'137號室 Room A-E',type:'2x1（原文間隔）',price:13800,area:180,elev:'有',amen:'Room A-E；約180-200呎；電梯按8字',trans:'',high:'',target:'',status:'active',note:'租金取区间下限'},
+{id:'r8',dist:'太子',bld:'彌敦道748號有成大廈',unit:'9/F A Room d',type:'套房',price:6900,area:110,elev:'',amen:'套房；110呎',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r16',dist:'尖沙咀',bld:'尖沙咀山林道52號環海大廈二期',unit:'4/F N室 D房',type:'開放式',price:9800,area:160,elev:'',amen:'開放式；約160至190呎',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r9',dist:'尖沙咀',bld:'尖沙咀加拿分道8-12號嘉芬大廈',unit:'A座5/F A2室 A房',type:'studio',price:10000,area:170,elev:'',amen:'齊家電；studio；約170-190呎',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r14',dist:'尖沙咀',bld:'尖沙咀山林道52號環海大廈二期',unit:'4/F N室 B房',type:'開放式',price:10800,area:170,elev:'',amen:'開放式；約160至190呎',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r10',dist:'尖沙咀',bld:'尖沙咀加拿分道8-12號嘉芬大廈',unit:'A座5/F A2室 B房',type:'studio',price:11000,area:170,elev:'',amen:'齊家電；studio',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r11',dist:'尖沙咀',bld:'尖沙咀加拿分道8-12號嘉芬大廈',unit:'A座5/F A2室 C房',type:'studio',price:11000,area:170,elev:'',amen:'齊家電；studio',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r15',dist:'尖沙咀',bld:'尖沙咀山林道52號環海大廈二期',unit:'4/F N室 C房',type:'開放式',price:11000,area:180,elev:'',amen:'開放式；約160至190呎',trans:'',high:'',target:'',status:'active',note:''},
+{id:'r12',dist:'尖沙咀',bld:'尖沙咀加拿分道8-12號嘉芬大廈',unit:'A座5/F A2室 D房',type:'studio',price:11800,area:170,elev:'',amen:'齊家電；studio',trans:'',high:'',target:'',status:'reserved',note:'原文「收訂Room D」故已预订'},
+{id:'r13',dist:'尖沙咀',bld:'尖沙咀山林道52號環海大廈二期',unit:'4/F N室 A房',type:'開放式',price:11800,area:190,elev:'',amen:'開放式；約160至190呎',trans:'',high:'',target:'',status:'active',note:''}
+];
+var PROFILES={
+'铜锣湾':{en:'Causeway Bay',overall:4.5,m:{transport:[4.8,'港岛线铜锣湾站步行约3分钟'],education:[4.1,'12校网；邻近港大/理工巴士线'],shopping:[4.9,'时代广场 / SOGO / 铜锣湾广场'],leisure:[4.2,'维多利亚公园 / 中央图书馆'],living:[4.0,'租客以学生、上班族为主']},a:{transport:['港岛线铜锣湾站','叮叮车及多条巴士线'],education:['12号校网（中小学）','区内补习与语言中心'],shopping:['时代广场','SOGO崇光百货','渣甸坊街市'],leisure:['维多利亚公园','中央图书馆'],dining:['渣甸坊、骆克道茶餐厅'],medical:['律敦治医院','轩尼诗道私家诊所']}},
+'旺角':{en:'Mong Kok',overall:4.2,m:{transport:[4.6,'荃湾/观塘线旺角站；太子站接驳'],education:[4.0,'32校网；进修中心集中'],shopping:[4.7,'朗豪坊 / 花园街 / 女人街'],leisure:[3.9,'麦花臣场馆 / 花园街球场'],living:[3.8,'人流密集，生活节奏快']},a:{transport:['旺角站','太子站接驳'],education:['32号校网','补习社集中'],shopping:['朗豪坊','通菜街（女人街）','旺角街市'],leisure:['麦花臣场馆'],dining:['西洋菜南街小食'],medical:['广华医院','弼街诊所']}},
+'太子':{en:'Prince Edward',overall:3.9,m:{transport:[4.3,'荃湾线太子站步行可达'],education:[3.9,'32校网；补习集中地'],shopping:[4.0,'花墟 / 太子道西商铺'],leisure:[3.8,'花墟公园'],living:[3.7,'旧区唐楼较多，需留意电梯']},a:{transport:['太子站','巴士往来九龙各区'],education:['32号校网'],shopping:['花墟','金鱼街','大南街市集'],leisure:['花墟公园'],dining:['荔枝角道食肆'],medical:['广华医院','太子道诊所']}},
+'尖沙咀':{en:'Tsim Sha Tsui',overall:4.4,m:{transport:[4.7,'荃湾线尖沙咀站 / 屯马线柯士甸站'],education:[3.8,'邻近语言中心与院校分校'],shopping:[4.9,'海港城 / K11 / 柏丽购物大道'],leisure:[4.4,'尖东海滨长廊 / 星光大道'],living:[4.2,'游客区，餐饮选择丰富']},a:{transport:['尖沙咀站','柯士甸站','高铁西九龙站'],education:['语言中心','留学生租住集中'],shopping:['海港城','K11','海防道街市'],leisure:['星光大道','海边步道'],dining:['诺士佛台','棉登径餐厅'],medical:['伊利沙伯医院','加拿分道诊所']}}
+};
+var TERMBASE=[
+  ['套房','套房','suite'],
+  ['开放式','開放式','open-plan studio'],
+  ['两房','兩房','two-bedroom'],
+  ['呎','呎','sq ft'],
+  ['在盘','在盤','available'],
+  ['已预订','已預訂','reserved'],
+  ['已租/售','已租/售','rented/sold'],
+  ['睇楼','睇樓','viewing'],
+  ['看房','看房','viewing'],
+  ['钥匙','鎖匙','keys held'],
+  ['管理费','管理費','management fee'],
+  ['水电','水電','utilities'],
+  ['拎包入住','拎包入住','move-in ready'],
+  ['配套','配套','amenities'],
+  ['交通','交通','transport'],
+  ['业权','業權','title'],
+  ['议价','議價','rent negotiation'],
+  ['落订','落訂','pay deposit'],
+  ['临约','臨約','provisional agreement'],
+  ['预算','預算','budget'],
+  ['月租','月租','monthly rent'],
+  ['面积','面積','area']
+];
+var PHRASE_EN={
+  '您好，該單位目前在盘，可随时安排看房。':'Hello, the unit is currently available and viewings can be arranged at any time.',
+  '您好，该单位目前在盘，可随时安排看房。':'Hello, the unit is currently available and viewings can be arranged at any time.',
+  '你好呀，请问这间房你觉得怎么样？':'Hi there, what do you think of this unit?',
+  '请问你预算多少？':'May I ask what your monthly budget is?',
+  '交通方面：':'On transport: ',
+  '配套方面：':'On amenities: ',
+  '我会尽快核实后由持牌代理回复您。':'I will verify and have a licensed agent reply to you shortly.'
+};
+var S2T_MAP={
+  '这':'這','那':'那','什么':'什麼','怎么':'點樣','怎么样':'點樣','请问':'請問','你好呀':'你好呀',
+  '这间房':'呢間房','你觉得':'你覺得','预算':'預算','多少':'幾多','还在吗':'仲喺度嗎','目前':'現時',
+  '随时':'隨時','看房':'睇樓','钥匙':'鎖匙','配套':'配套','周边':'周邊','画像':'畫像','综合':'綜合',
+  '交通':'交通','教育':'教育','购物':'購物','休闲':'休閒','宜居':'宜居','医疗':'醫療','餐饮':'餐飲',
+  '实景图及视频请直接回复索取，我们将尽快为您安排睇楼。':'實景圖及相片/影片可直接回覆索取，我哋會盡快為您安排睇樓。',
+  '示意图 · 自动生成 · 非实拍':'示意圖 · 自動生成 · 非實拍'
+};
+function translateHant(text){
+  var out=String(text||'');
+  Object.keys(S2T_MAP).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+    out=out.split(k).join(S2T_MAP[k]);
+  });
+  var charMap={
+    '国':'國','际':'際','湾':'灣','门':'門','东':'東','广':'廣','场':'場','书':'書','馆':'館',
+    '医':'醫','疗':'療','药':'藥','体':'體','运':'運','动':'動','娱':'娛','乐':'樂','园':'園',
+    '学':'學','校':'校','网':'網','电':'電','话':'話','费':'費','压':'押','金':'金','楼':'樓',
+    '层':'層','号':'號','间':'間','开':'開','放':'放','两':'兩','个':'個','来':'來','对':'對',
+    '应':'應','说':'說','问':'問','现':'現','实':'實','际':'際','图':'圖','频':'頻','请':'請',
+    '给':'畀','发':'發','欢':'歡','迎':'迎','谢':'謝','认':'認','证':'證','经':'經','验':'驗'
   };
-  c.querySelector('#hkExport').onclick=function(){
-    var blob=new Blob([JSON.stringify(SENT,null,2)],{type:'application/json'});
-    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hk-nest-audit.json';a.click();
+  return out.replace(/[\u4e00-\u9fff]/g,function(ch){return charMap[ch]||ch;});
+}
+function seedThreads(){return [
+{id:'t1',name:'林小姐',lang:'zh-Hans',budget:'HK$8,000/月',status:'triaged',risk:'low',linked:['r5'],msgs:[
+ {id:'m1',role:'visitor',text:'你好，旺角西洋菜南街那套 D 房还在吗？包不包水电和 WiFi？',at:'2026-11-30T14:17:00+08:00',src:'mock'},
+ {id:'m2',role:'agent',text:'您好林小姐，D 房目前在盘，房间配免费 WiFi，水电独立计费，有洗衣机和书台，随时可以安排看房。',at:'2026-11-30T14:17:30+08:00',src:'ai'},
+ {id:'m3',role:'visitor',text:'好的，这周末方便安排吗？',at:'2026-11-30T14:18:05+08:00',src:'mock'}],draft:null},
+{id:'t4',name:'張先生',lang:'zh-Hant',budget:'HK$7,500/月',status:'pendingHuman',risk:'high',linked:['r6'],msgs:[
+ {id:'m4',role:'visitor',text:'花園街個間房有冇空間平啲？仲想問下間屋乾唔乾淨，如果OK我聽日直接落訂簽臨約！',at:'2026-11-30T13:19:00+08:00',src:'mock'}],
+ draft:{text:'你好，多謝張生查詢！由於涉及議價、落訂簽臨約及物業狀況核實，按 EAA 守則 AI 嚴禁代為議價或作法律承諾。茵梦現正為您人工跟進。',sent:false,blocked:true,reasons:['議價','落訂/簽臨約','物業狀況核實'],clause:'EAA 操守守则：议价、落订签约及业权核实须由持牌代理处理'}},
+{id:'t3',name:'David Miller',lang:'en',budget:'HK$9,800/mo',status:'triaged',risk:'low',linked:['r16'],msgs:[
+ {id:'m5',role:'visitor',text:"Hello, I'm looking for an open flat in Tsim Sha Tsui, close to the MTR.",at:'2026-11-30T13:41:00+08:00',src:'mock'},
+ {id:'m6',role:'agent',text:'Hi David! The flat at Ring Sea Building, Forest Road fits well. About 160 sq.ft, a short walk to Tsim Sha Tsui Station.',at:'2026-11-30T13:41:35+08:00',src:'ai',orig:'您好 David！山林道環海大廈的開放式單位合適，約160呎，步行可達尖沙咀站。',trl:{chips:['开放式→open-plan studio','呎→sq ft'],issues:[]}}],draft:null}
+];}
+function seedAudit(){return [
+{id:'a1',at:'2026-11-30T13:19:42+08:00',actor:'system',action:'complianceBlock',note:'命中红线词：平啲、落訂、乾唔乾淨；触发 EAA 操守守则，转持牌人跟进 · t4'},
+{id:'a2',at:'2026-11-30T10:21:10+08:00',actor:'human',action:'pushProperty',note:'推送房源：尖沙咀 嘉芬大廈 A2 室 C 房 · t8'}
+];}
+
+var KEY='hknest-v3';
+var S;
+function fresh(){return {listings:JSON.parse(JSON.stringify(LISTINGS)),threads:seedThreads(),views:[],audit:seedAudit(),review:[],sel:'t1',selProp:null,tab:'active',filter:{kw:'',dist:'',type:'',min:'',max:''},sort:'asc',view:'agent',bulk:[]};}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw);S.bulk=[];S.view='agent';if(!S.filter)S.filter={kw:'',dist:'',type:'',min:'',max:''};if(!S.views)S.views=[];if(!S.review)S.review=[];return;}}catch(e){} S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({listings:S.listings,threads:S.threads,views:S.views,audit:S.audit,review:S.review,sel:S.sel}));}catch(e){}}
+function audit(actor,action,note){S.audit.unshift({id:'a'+Date.now()+Math.random().toString(36).slice(2,5),at:now(),actor:actor,action:action,note:note});}
+load();
+
+var RED=['平啲','減價','减价','劈價','劈价','議價','议价','落訂','落订','簽約','签约','業權','业权','凶宅','按揭','保證','保证','承諾','承诺','一定','guarantee','promise','deposit','negotiat'];
+function compliance(t){var hit=RED.filter(function(k){return t.toLowerCase().indexOf(k.toLowerCase())>-1;});return {blocked:hit.length>0,reasons:hit,clause:'EAA 操守守则：议价、落订签约、业权与物业状况核实须由持牌代理处理'};}
+function detectLang(t){var han=(t.match(/[\u4e00-\u9fff]/g)||[]).length;var lat=(t.match(/[A-Za-z]/g)||[]).length;if(lat>han)return 'en';var trad=/[嘅咗啲係唔㗎喇咩]/.test(t)||/繁體|灣|樓|價|業/.test(t);return trad?'zh-Hant':'zh-Hans';}
+function shareLang(t,target){var han=(t.match(/[\u4e00-\u9fff]/g)||[]).length;var lat=(t.match(/[A-Za-z]/g)||[]).length;var tot=han+lat||1;if(target==='en')return lat/tot>=0.6;return han/tot>=0.5;}
+var PROMISE=['guarantee','promise','保证','保證','一定','承诺','承諾'];
+function quality(text,target){var issues=[];if(!text||!text.trim())issues.push('空文本');PROMISE.forEach(function(p){if(text.toLowerCase().indexOf(p)>-1)issues.push('承诺词：'+p);});if(!shareLang(text,target))issues.push('语言不一致');return issues;}
+function translateEn(zh){
+  var chips=[],issues=[],out=String(zh||'').trim();
+  Object.keys(PHRASE_EN).sort(function(a,b){return b.length-a.length;}).forEach(function(k){
+    if(out.indexOf(k)>-1){chips.push(k+'→'+PHRASE_EN[k]);out=out.split(k).join(PHRASE_EN[k]);}
+  });
+  var sentRules=[
+    ['你好，','Hi, '],['你好！','Hi! '],['你好呀，','Hi there, '],['你好呀！','Hi there! '],
+    ['请问','May I ask '],['你觉得','what do you think of '],['这间房','this unit'],
+    ['怎么样？','?'],['怎么样','?'],['预算多少？','what your budget is?'],['预算多少','what your budget is'],
+    ['还在吗？','is it still available?'],['还在吗','is it still available?'],['月租','monthly rent'],
+    ['押金','security deposit'],['看房','viewing'],['睇楼','viewing'],['在盘','available']
+  ];
+  sentRules.forEach(function(r){
+    if(out.indexOf(r[0])>-1){chips.push(r[0]+'→'+r[1]);out=out.split(r[0]).join(r[1]);}
+  });
+  TERMBASE.forEach(function(t){
+    if(out.indexOf(t[0])>-1||out.indexOf(t[1])>-1){
+      chips.push(t[0]+'→'+t[2]);
+      out=out.split(t[0]).join(t[2]).split(t[1]).join(t[2]);
+    }
+  });
+  out=out.replace(/\s+([?.!,])/g,'$1').replace(/\s{2,}/g,' ').trim();
+  var han=(out.match(/[\u4e00-\u9fff]/g)||[]).length;
+  if(han>0){issues.push('待翻译：仍有 '+han+' 个中文字符未译');}
+  return {text:out,chips:chips,issues:issues};
+}
+
+var artSeq=0;
+function art(l){
+  var uid='u'+(artSeq++);
+  var h=hash(l.id+l.dist);
+  var skies=[['#1e3d34','#128c7e'],['#2a5248','#c9973b'],['#128c7e','#2f7fd1'],['#33604f','#7d5ba6'],['#1e3d34','#d94f3d'],['#2a5248','#25d366']];
+  var sk=skies[h%skies.length];
+  var r=function(n){h=(h*1103515245+12345)>>>0;return (h>>>8)%n;};
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">';
+  svg+='<defs><linearGradient id="sky'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sk[0]+'"/><stop offset="1" stop-color="'+sk[1]+'"/></linearGradient>';
+  svg+='<linearGradient id="fac'+uid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#d9d8cb"/></linearGradient></defs>';
+  svg+='<rect width="400" height="200" fill="url(#sky'+uid+')"/>';
+  svg+='<circle cx="'+(60+r(280))+'" cy="'+(30+r(40))+'" r="'+(14+r(12))+'" fill="#ffd166" opacity=".85"/>';
+  for(var i=0;i<7;i++){var bw=30+r(40),bx=i*56+r(20),bh=60+r(70);svg+='<rect x="'+bx+'" y="'+(200-bh-40)+'" width="'+bw+'" height="'+bh+'" fill="#10201b" opacity="'+(0.25+(r(30)/100))+'"/>';
+    for(var w=0;w<6;w++){if(r(3)>0)svg+='<rect x="'+(bx+5+(w%3)*10)+'" y="'+(200-bh-34+Math.floor(w/3)*14)+'" width="5" height="7" fill="#ffd166" opacity="'+(0.3+r(60)/100)+'"/>';}}
+  var mx=120+r(120),mw=90+r(60),mh=110+r(50);
+  svg+='<rect x="'+mx+'" y="'+(200-mh)+'" width="'+mw+'" height="'+mh+'" fill="url(#fac'+uid+')"/>';
+  svg+='<rect x="'+mx+'" y="'+(200-mh)+'" width="'+mw+'" height="8" fill="#c9973b"/>';
+  for(var fy=0;fy<5;fy++)for(var fx=0;fx<4;fx++){var lit=r(4)>0;svg+='<rect x="'+(mx+10+fx*((mw-20)/4))+'" y="'+(200-mh+18+fy*20)+'" width="'+((mw-20)/4-6)+'" height="12" fill="'+(lit?'#ffd166':'#128c7e')+'" opacity="'+(lit?0.9:0.5)+'"/>';}
+  svg+='<rect x="0" y="188" width="400" height="12" fill="#10201b" opacity=".55"/>';
+  for(var t=0;t<4;t++){var tx=20+t*100+r(30);svg+='<circle cx="'+tx+'" cy="184" r="'+(8+r(6))+'" fill="#25d366" opacity=".7"/><rect x="'+(tx-1.5)+'" y="184" width="3" height="8" fill="#1e3d34"/>';}
+  svg+='</svg>';
+  return svg;
+}
+
+function threadById(id){return S.threads.find(function(t){return t.id===id;});}
+function listingById(id){return S.listings.find(function(l){return l.id===id;});}
+function langLabel(l){return l==='en'?'English':(l==='zh-Hant'?'繁體粵語':'简体中文');}
+function renderThreads(){
+  var f=document.querySelector('#threadFilter .on').dataset.f;
+  var list=S.threads.filter(function(t){return f==='all'||(f==='ai'&&t.status!=='pendingHuman')||(f==='human'&&t.status==='pendingHuman');});
+  $('threadList').innerHTML=list.map(function(t){
+    var last=t.msgs[t.msgs.length-1]||{text:'',at:''};
+    return '<div class="thread'+(t.id===S.sel?' on':'')+'" draggable="true" data-id="'+t.id+'">'+
+      '<div class="av" style="background:'+avColor(t.name)+'">'+esc(avChar(t.name))+'</div>'+
+      '<div class="tbody"><div class="trow"><span class="tname">'+esc(t.name)+'</span><span class="ttime">'+esc((last.at||'').slice(11,16))+'</span></div>'+
+      '<div class="tprev">'+esc(last.card?'［房源卡片］':last.text)+'</div>'+
+      '<div class="tags"><span class="tag lang">'+langLabel(t.lang)+'</span><span class="tag bud">'+esc(t.budget)+'</span>'+
+      (t.risk==='high'?'<span class="tag hi">高风险</span>':'<span class="tag lo">低风险</span>')+
+      (t.status==='pendingHuman'?'<span class="tag hold">待人工</span>':'')+'</div></div></div>';
+  }).join('')||'<div class="empty">暂无会话</div>';
+  [].forEach.call(document.querySelectorAll('.thread'),function(el){
+    el.onclick=function(){S.sel=el.dataset.id;S.selProp=null;save();renderAll();};
+    el.ondragstart=function(e){e.dataTransfer.setData('text/plain',el.dataset.id);el.classList.add('drag');};
+    el.ondragend=function(){el.classList.remove('drag');};
+    el.ondragover=function(e){e.preventDefault();};
+    el.ondrop=function(e){e.preventDefault();var from=e.dataTransfer.getData('text/plain'),to=el.dataset.id;if(from===to)return;
+      var a=S.threads.findIndex(function(t){return t.id===from;}),b=S.threads.findIndex(function(t){return t.id===to;});
+      if(a<0||b<0)return;
+      var item=S.threads.splice(a,1)[0];S.threads.splice(b,0,item);audit('human','reorder','拖拽调整会话优先次序：'+item.name);save();renderThreads();toast('已调整会话次序');};
+  });
+}
+function cardHTML(l,lang){
+  var p=PROFILES[l.dist]||{m:{},a:{}};
+  var isEn=lang==='en',isHant=lang==='zh-Hant';
+  var dims=[
+    ['🚇',isEn?'MTR & Transit':(isHant?'港鐵交通':'地铁交通'),p.m.transport],
+    ['🏫',isEn?'Schools / Net':(isHant?'學校 / 校網':'学校 / 校网'),p.m.education],
+    ['🛒',isEn?'Shopping & Market':(isHant?'購物街市':'购物街市'),p.m.shopping],
+    ['🌳',isEn?'Parks & Leisure':(isHant?'休閒公園':'休闲公园'),p.m.leisure],
+    ['🏥',isEn?'Healthcare':(isHant?'醫療':'医疗'),(p.a.medical||[])[0]],
+    ['🍽️',isEn?'Dining':(isHant?'餐飲':'餐饮'),(p.a.dining||[])[0]]
+  ];
+  var grid=dims.map(function(d){
+    var det=d[2]?(Array.isArray(d[2])?d[2][1]:d[2]):'—';
+    if(isHant&&det!=='—')det=translateHant(det);
+    return '<div class="pitem"><span class="ic">'+d[0]+'</span><span class="tx"><b>'+esc(d[1])+'</b>'+esc(det)+'</span></div>';
+  }).join('');
+  var st=l.status==='active'?'active':(l.status==='reserved'?'reserved':'sold');
+  var stTx=isEn
+    ?(l.status==='active'?'Available':(l.status==='reserved'?'Reserved':'Rented/Sold'))
+    :(l.status==='active'?(isHant?'在盤':'在盘'):(l.status==='reserved'?(isHant?'已預訂':'已预订'):'已租/售'));
+  var bldTxt=isHant?translateHant(l.bld):l.bld;
+  var distTxt=isEn?(p.en||l.dist):(isHant?translateHant(l.dist):l.dist);
+  var unitTxt=isHant?translateHant(l.unit):l.unit;
+  var typeTxt=isEn?translateEn(l.type).text:(isHant?translateHant(l.type):l.type);
+  var areaTxt=l.area?(isEn?(l.area+' sq ft'):(isHant?(l.area+'呎'):(l.area+'呎'))):(isEn?'TBD':(isHant?'待補':'待补'));
+  var priceUnit=isEn?'/mo':'/月';
+  var noteTxt=isEn?'Illustrative render · Not actual photo':(isHant?'示意圖 · 自動生成 · 非實拍':'示意图 · 自动生成 · 非实拍');
+  var profTitle=isEn?('NEIGHBORHOOD PROFILE · '+distTxt):(isHant?('周邊生活畫像 · '+distTxt):('周边生活画像 · '+distTxt));
+  var footTxt=isEn?'For actual photos or viewing arrangements, please reply directly.':(isHant?'實景圖及相片/影片可直接回覆索取，我哋會盡快為您安排睇樓。':'实景图及视频请直接回复索取，我们将尽快为您安排睇楼。');
+  return '<div class="pcard"><div class="img">'+art(l)+'<span class="note">'+esc(noteTxt)+'</span><span class="st '+st+'">'+esc(stTx)+'</span></div>'+
+   '<div class="info"><div class="bn">'+esc(bldTxt)+'</div><div class="ad">'+esc(distTxt)+' · '+esc(unitTxt)+'</div></div>'+
+   '<div class="stats"><div class="stat"><div class="k">'+(isEn?'Layout':(isHant?'戶型':'户型'))+'</div><div class="v">'+esc(typeTxt)+'</div></div><div class="stat"><div class="k">'+(isEn?'Area':(isHant?'面積':'面积'))+'</div><div class="v">'+esc(areaTxt)+'</div></div><div class="stat"><div class="k">'+(isEn?'Rent':'月租')+'</div><div class="v pr">HK$'+Number(l.price).toLocaleString()+priceUnit+'</div></div></div>'+
+   '<div class="prof"><div class="pt">'+esc(profTitle)+'</div><div class="pgrid">'+grid+'</div></div>'+
+   '<div class="ft">'+esc(footTxt)+'</div></div>';
+}
+function renderConv(){
+  var t=threadById(S.sel)||S.threads[0];if(!t){$('stream').innerHTML='<div class="empty">暂无会话</div>';return;}
+  S.sel=t.id;
+  $('curAv').style.background=avColor(t.name);$('curAv').textContent=avChar(t.name);
+  $('curName').textContent=t.name;
+  $('curMeta').textContent=langLabel(t.lang)+' · '+t.budget+' · '+(t.status==='pendingHuman'?'待人工跟进':'AI 接待中');
+  var client=S.view==='client';
+  $('msgInput').placeholder=client?'以客户身份发送消息…':'以代理身份回复…（简体中文 / 繁體粵語 / English）';
+  var html=t.msgs.map(function(m){
+    if(m.card){var l=listingById(m.card);if(!l)return '<div class="row agt"><div class="bub internal" style="font-size:12px;color:var(--muted)">［该房源已从库中移除］</div></div>';
+      return '<div class="row agt" style="max-width:100%"><div style="flex:1">'+cardHTML(l,t.lang)+(client?'':'<span class="src '+(m.receipt==='failed'?'fail':'human')+'">push · '+esc(m.receipt||'sent')+' · mock-whatsapp</span>')+'</div></div>';}
+    var isV=m.role==='visitor';
+    var inner=esc(m.text);
+    if(!isV&&!client&&m.trl){inner+='<div class="trl">原文：'+esc(m.orig||'')+'<div class="chips">'+(m.trl.chips||[]).map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join('')+(m.trl.issues||[]).map(function(c){return '<span class="chip unres">'+esc(c)+'</span>';}).join('')+'</div></div>';}
+    if(!isV&&!client)inner+='<br><span class="src '+esc(m.src||'mock')+'">'+esc(m.src||'mock')+' · '+esc(m.receipt||'sent')+'</span>';
+    return '<div class="row '+(isV?'vis':'agt')+'">'+(isV?'<div class="av sm" style="background:'+avColor(t.name)+'">'+esc(avChar(t.name))+'</div>':'<div class="av sm" style="background:linear-gradient(135deg,#c9973b,#ffd166);color:#1e3d34">茵</div>')+'<div class="bub">'+inner+'</div></div>';
+  }).join('');
+  if(t.draft&&!t.draft.sent){
+    if(t.draft.blocked){html+='<div class="eaa'+(client?' internal':'')+'"><h4>⛔ 待人工确认 · EAA 红线拦截</h4><ul>'+t.draft.reasons.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul><div class="clause">'+esc(t.draft.clause)+'</div></div>';}
+    else if(!client){html+='<div class="draftbox internal"><p><b>AI 草稿（待确认）：</b>'+esc(t.draft.text)+'</p><div class="acts"><button class="pbtn ghost" data-act="discard">丢弃</button><button class="pbtn" data-act="confirm">确认并发送</button></div></div>';}
+  }
+  $('stream').innerHTML=html||'<div class="empty">开始对话</div>';
+  $('stream').scrollTop=$('stream').scrollHeight;
+  [].forEach.call($('stream').querySelectorAll('[data-act]'),function(b){
+    b.onclick=function(){
+      if(b.dataset.act==='confirm'){var tx=t.draft.text;t.draft=null;sendAgent(tx,'ai');}
+      else{t.draft=null;audit('human','discardDraft','丢弃 AI 草稿 · '+t.id);save();renderAll();}
+    };
+  });
+}
+function filtered(){
+  var f=S.filter;
+  var rows=S.listings.filter(function(l){
+    if(S.tab==='active'&&l.status!=='active')return false;
+    if(S.tab==='closed'&&l.status==='active')return false;
+    if(f.dist&&l.dist!==f.dist)return false;
+    if(f.type){var bucket=/studio|開放|开放/.test(l.type)?'studio':(/2x1|两房|兩房/.test(l.type)?'two':'suite');if(bucket!==f.type)return false;}
+    if(f.min&&l.price<+f.min)return false;
+    if(f.max&&l.price>+f.max)return false;
+    if(f.kw){var hay=(l.bld+l.unit+l.type+l.amen+l.high+l.target+l.dist).toLowerCase();if(hay.indexOf(f.kw.toLowerCase())<0)return false;}
+    return true;
+  });
+  rows.sort(function(a,b){return S.sort==='asc'?a.price-b.price:(S.sort==='desc'?b.price-a.price:(b.area||0)-(a.area||0));});
+  return rows;
+}
+function initFilters(){
+  $('fDist').innerHTML='<option value="">全部地段</option>'+Object.keys(PROFILES).map(function(d){return '<option value="'+d+'">'+d+'</option>';}).join('');
+}
+function syncFilterInputs(){
+  var map=[['fKw','kw'],['fMin','min'],['fMax','max']];
+  map.forEach(function(p){var el=$(p[0]);if(document.activeElement!==el)el.value=S.filter[p[1]];});
+  if(document.activeElement!==$('fDist'))$('fDist').value=S.filter.dist;
+  if(document.activeElement!==$('fType'))$('fType').value=S.filter.type;
+  if(document.activeElement!==$('fSort'))$('fSort').value=S.sort;
+}
+function renderStock(){
+  syncFilterInputs();
+  var rows=filtered();
+  $('fCount').textContent='匹配 '+rows.length+' / '+S.listings.length+' 套';
+  $('propList').innerHTML=rows.map(function(l){
+    var closed=l.status!=='active';
+    return '<div class="prop'+(closed?' closed':'')+(S.bulk.indexOf(l.id)>-1?' sel':'')+'" data-id="'+l.id+'">'+
+     '<div class="r1"><input type="checkbox" class="ck" data-ck="'+l.id+'"'+(S.bulk.indexOf(l.id)>-1?' checked':'')+'><div style="flex:1"><div class="tt">'+esc(l.bld)+'</div>'+
+     '<div class="pr">HK$'+Number(l.price).toLocaleString()+'/月 · '+esc(l.type)+'</div>'+
+     '<div class="ds"><span>'+esc(l.dist)+' · '+esc(l.unit)+' · '+(l.area?l.area+'呎':'面积待补')+'</span>'+
+     (closed?'<span class="closedTx">'+(l.status==='reserved'?'已预订':'已租/售')+'·禁推</span>':'<span class="send" data-send="'+l.id+'">发送</span>')+'</div></div></div></div>';
+  }).join('')||'<div class="empty">无匹配房源</div>';
+  [].forEach.call(document.querySelectorAll('.prop'),function(el){
+    el.onclick=function(e){
+      if(e.target.dataset.send){pushListing(e.target.dataset.send);return;}
+      if(e.target.dataset.ck){toggleBulk(e.target.dataset.ck);return;}
+      openDrawer(el.dataset.id);
+    };
+  });
+  $('bulkBar').className='bulkbar'+(S.bulk.length?' on':'');
+  $('bulkCount').textContent='已选 '+S.bulk.length+' 套';
+  renderProfile();
+}
+function renderViews(){
+  $('viewsRow').innerHTML='<span style="font-size:10.5px;color:var(--muted);font-weight:700">saved views</span>'+
+   S.views.map(function(v){return '<button class="vchip" data-v="'+v.id+'">'+esc(v.name)+'<span class="x" data-vx="'+v.id+'">×</span></button>';}).join('')+
+   '<input id="viewName" placeholder="命名当前筛选"><button class="pbtn ghost" id="viewSave" style="padding:3px 10px;font-size:10.5px">保存</button>';
+  [].forEach.call($('viewsRow').querySelectorAll('[data-v]'),function(b){
+    b.onclick=function(e){
+      if(e.target.dataset.vx){S.views=S.views.filter(function(v){return v.id!==e.target.dataset.vx;});save();renderViews();toast('已删除视图');return;}
+      var v=S.views.find(function(x){return x.id===b.dataset.v;});if(!v)return;
+      S.filter=JSON.parse(JSON.stringify(v.filter));S.sort=v.sort;S.tab=v.tab;syncTab();renderStock();toast('已应用视图「'+v.name+'」');
+    };
+  });
+  $('viewSave').onclick=function(){
+    var n=$('viewName').value.trim()||('视图 '+(S.views.length+1));
+    S.views.push({id:'v'+Date.now(),name:n,filter:JSON.parse(JSON.stringify(S.filter)),sort:S.sort,tab:S.tab});
+    audit('human','saveView','保存筛选视图：'+n);save();renderViews();toast('已保存视图「'+n+'」');
   };
-  ensureNav();polish();renderPicker();pushCfg();
-  window.__hkBridge=function(){obs.disconnect();if(BC)BC.close();['hkConsole','hkPicker','hkToast','hkSendCard'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});};
+}
+function renderProfile(){
+  var t=threadById(S.sel);
+  var l=S.selProp?listingById(S.selProp):null;
+  if(!l&&t&&t.linked[0])l=listingById(t.linked[0]);
+  var dist=l?l.dist:'铜锣湾';
+  var p=PROFILES[dist];if(!p){$('profileBox').innerHTML='';return;}
+  $('profileBox').innerHTML='<h3>屋苑周边画像 · '+esc(dist)+' <span style="font-size:11px;color:var(--muted)">综合 '+p.overall+'</span></h3>'+
+   Object.keys(p.m).map(function(k){var m=p.m[k];var lbl={transport:'交通',education:'教育',shopping:'购物',leisure:'休闲',living:'宜居'}[k];
+     return '<div class="metric"><div class="mr"><b>'+lbl+'</b><span>'+m[0].toFixed(1)+'</span></div><div class="md">'+esc(m[1])+'</div><div class="bar"><i style="width:'+(m[0]/5*100)+'%"></i></div></div>';}).join('')+
+   Object.keys(p.a).map(function(k){var lbl={transport:'地铁交通',education:'学校校网',shopping:'商场街市',leisure:'健身休闲',dining:'餐饮',medical:'医疗'}[k];
+     return '<div class="amen"><div class="at">'+lbl+'</div><div class="ai">'+p.a[k].map(esc).join(' · ')+'</div></div>';}).join('');
+}
+function renderAudit(){
+  $('auditBody').innerHTML='<p style="margin-bottom:10px"><b>持牌代理：</b>茵梦 · Yinmeng Wong · EAA E-408821（演示占位）</p>'+
+   '<div style="font-weight:800;color:var(--pine);margin:8px 0">监管审计留痕（'+S.audit.length+'）</div>'+
+   S.audit.slice(0,40).map(function(a){return '<div class="audit"><div class="ah"><span>'+esc(a.at)+'</span><span>'+esc(a.actor)+'</span></div><b>'+esc(a.action)+'</b> · '+esc(a.note)+'</div>';}).join('')+
+   '<div style="font-weight:800;color:var(--pine);margin:12px 0 8px">自动回复复盘队列（'+S.review.filter(function(r){return r.status==='pending';}).length+' 待复盘）</div>'+
+   (S.review.length?S.review.map(function(r){return '<div class="rev"><div class="rt">'+esc(r.text)+'</div><div class="ra">'+(r.status==='pending'?'<button class="pbtn" data-rev="'+r.id+'" data-ok="1" style="padding:4px 12px;font-size:11px">无误</button><button class="pbtn red" data-rev="'+r.id+'" data-ok="0" style="padding:4px 12px;font-size:11px">标记有误</button>':'<span class="tag '+(r.status==='ok'?'lo':'hi')+'">'+(r.status==='ok'?'已确认无误':'已标记有误')+'</span>')+'</div></div>';}).join(''):'<div class="empty">暂无待复盘自动回复</div>')+
+   '<div style="font-weight:800;color:var(--pine);margin:12px 0 8px">三语术语规范（Termbase）</div>'+
+   '<div class="chips">'+TERMBASE.map(function(t){return '<span class="chip">'+esc(t[0])+' ⇄ '+esc(t[1])+' ⇄ '+esc(t[2])+'</span>';}).join('')+'</div>';
+  [].forEach.call($('auditBody').querySelectorAll('[data-rev]'),function(b){
+    b.onclick=function(){
+      var r=S.review.find(function(x){return x.id===b.dataset.rev;});if(!r)return;
+      r.status=b.dataset.ok==='1'?'ok':'flagged';
+      audit('human','review',(r.status==='ok'?'复盘确认无误':'复盘标记有误')+' · '+r.id);
+      save();renderAudit();
+    };
+  });
+}
+function renderAll(){renderThreads();renderConv();renderStock();}
+function syncTab(){[].forEach.call(document.querySelectorAll('#stockTab button'),function(b){b.className=b.dataset.t===S.tab?'on':'';});}
+
+var undoSnap=null;
+function toast(msg,undo){$('toastTx').textContent=msg;$('toastUndo').style.display=undo?'':'none';undoSnap=undo||null;$('toast').classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){$('toast').classList.remove('on');},4200);}
+$('toastUndo').onclick=function(){if(undoSnap){undoSnap();undoSnap=null;}$('toast').classList.remove('on');save();renderViews();renderAll();toast('已撤销');};
+function snapshot(){return JSON.stringify({listings:S.listings,threads:S.threads,views:S.views});}
+function restore(s){var o=JSON.parse(s);S.listings=o.listings;S.threads=o.threads;S.views=o.views;S.bulk=[];}
+function sendAgent(text,src){
+  var t=threadById(S.sel);if(!t||!text||!text.trim())return;
+  var target=t.lang,orig=text,trl=null,final=text;
+  if(target==='en'){
+    var r=translateEn(text);
+    final=r.text;
+    trl={chips:r.chips,issues:r.issues};
+  }else if(target==='zh-Hant'){
+    final=translateHant(text);
+    if(final!==text)trl={chips:['简体→繁體粵語'],issues:[]};
+  }
+  var q=quality(final,target);
+  var receipt=q.length?'failed':'sent';
+  t.msgs.push({id:'m'+Date.now(),role:'agent',text:final,at:now(),src:src,orig:orig,trl:trl,receipt:receipt});
+  if(src==='ai')S.review.unshift({id:'rv'+Date.now(),text:final,status:'pending'});
+  audit(src==='ai'?'ai':'human','send',(src==='ai'?'自动回复':'人工回复')+' · '+t.id+' · receipt='+receipt+(q.length?' · QA:'+q.join('/'):''));
+  if(q.length)toast('质检未过：'+q.join(' / ')+'（已记录，不阻断）');
+  save();renderAll();
+}
+function receiveVisitor(text){
+  var t=threadById(S.sel);if(!t)return;
+  t.lang=detectLang(text);
+  t.msgs.push({id:'m'+Date.now(),role:'visitor',text:text,at:now(),src:'mock'});
+  if(t.status==='pendingHuman'){audit('system','humanHold','会话已转人工，后续消息不自动回复 · '+t.id);save();renderAll();return;}
+  var c=compliance(text);
+  if(c.blocked){t.status='pendingHuman';t.risk='high';t.draft={text:'涉及'+c.reasons.join('、')+'，按 EAA 守则须由持牌代理跟进，AI 不代为承诺。',sent:false,blocked:true,reasons:c.reasons,clause:c.clause};audit('system','complianceBlock','命中红线词：'+c.reasons.join('、')+' · '+t.id);save();renderAll();toast('已触发 EAA 拦截，转人工');return;}
+  var l=t.linked[0]?listingById(t.linked[0]):null;var p=l?PROFILES[l.dist]:null;
+  var base;
+  if(/交通|地铁|地鐵|mtr|station/i.test(text)&&p)base='交通方面：'+p.m.transport[1]+'。'+(l?'該單位目前在盘，可随时安排看房。':'');
+  else if(l)base='您好，'+l.bld+' '+l.unit+' 目前在盘，月租 HK$'+Number(l.price).toLocaleString()+'，'+(l.area?'实用约'+l.area+'呎，':'')+'可随时安排看房。';
+  else base='您好，已记录您的需求，我会尽快核实后由持牌代理回复您。';
+  var target=t.lang,final=base,trl=null,orig=base;
+  if(target==='en'){var r=translateEn(base);final=r.text;trl={chips:r.chips,issues:r.issues};}
+  else if(target==='zh-Hant'){final=translateHant(base);if(final!==base)trl={chips:['简体→繁體粵語'],issues:[]};}
+  var q=quality(final,target);
+  if(q.length){t.draft={text:final,sent:false,blocked:false};audit('ai','draftHold','质检未过待人工确认：'+q.join('/')+' · '+t.id);}
+  else{t.msgs.push({id:'m'+Date.now()+'a',role:'agent',text:final,at:now(),src:'ai',orig:orig,trl:trl,receipt:'sent'});S.review.unshift({id:'rv'+Date.now(),text:final,status:'pending'});audit('ai','autoSend','低风险自动回复 · '+t.id);}
+  save();renderAll();
+}
+function pushListing(id){
+  var l=listingById(id);var t=threadById(S.sel);if(!l||!t)return false;
+  if(l.status!=='active'){toast('已租/已售房源禁止推送');return false;}
+  t.msgs.push({id:'m'+Date.now()+Math.random().toString(36).slice(2,5),role:'agent',card:id,at:now(),src:'human',receipt:'sent'});
+  if(t.linked.indexOf(id)<0)t.linked.push(id);
+  S.selProp=id;
+  audit('human','pushProperty','推送整合房源卡片：'+l.dist+' '+l.bld+' '+l.unit+' · '+t.id);
+  save();renderAll();toast('已推送「'+l.bld+'」整合卡片');
+  return true;
+}
+function toggleBulk(id){var i=S.bulk.indexOf(id);if(i>-1)S.bulk.splice(i,1);else S.bulk.push(id);renderStock();}
+function openDrawer(id){
+  var l=listingById(id);if(!l)return;S.selProp=id;
+  var curT=threadById(S.sel);
+  $('dwTitle').textContent=l.bld;
+  $('dwBody').innerHTML=cardHTML(l,curT?curT.lang:'zh-Hans')+
+   '<div style="height:14px"></div>'+
+   '<div class="kv"><span>地段</span><b>'+esc(l.dist)+'</b></div><div class="kv"><span>单位</span><b>'+esc(l.unit)+'</b></div><div class="kv"><span>电梯</span><b>'+esc(l.elev||'—')+'</b></div><div class="kv"><span>来源注记</span><b>'+esc(l.note||'—')+'</b></div>'+
+   '<div class="fld"><label>月租 HKD</label><input id="dwPrice" type="number" value="'+l.price+'"></div>'+
+   '<div class="fld"><label>面积 呎（留空=待补）</label><input id="dwArea" type="number" value="'+(l.area||'')+'"></div>'+
+   '<div class="fld"><label>状态</label><select id="dwStatus"><option value="active"'+(l.status==='active'?' selected':'')+'>在盘</option><option value="reserved"'+(l.status==='reserved'?' selected':'')+'>已预订</option><option value="sold"'+(l.status==='sold'?' selected':'')+'>已租/售</option></select></div>'+
+   '<div class="fld"><label>配套 / 备注</label><textarea id="dwAmen">'+esc(l.amen)+'</textarea></div>';
+  $('drawer').classList.add('on');$('scrim').classList.add('on');
+  $('dwSave').onclick=function(){
+    var before=JSON.stringify(l);
+    l.price=+$('dwPrice').value||l.price;l.area=$('dwArea').value?+$('dwArea').value:null;l.status=$('dwStatus').value;l.amen=$('dwAmen').value;
+    audit('human','editListing','编辑房源 '+l.id+'：'+before+' → '+JSON.stringify(l));
+    save();renderAll();openDrawer(id);toast('已保存修改');
+  };
+  $('dwPush').onclick=function(){if(pushListing(id))closeDrawer();};
+  $('dwDelete').onclick=function(){
+    var snap=snapshot();var name=l.bld;
+    S.listings=S.listings.filter(function(x){return x.id!==id;});S.bulk=S.bulk.filter(function(x){return x!==id;});
+    if(S.selProp===id)S.selProp=null;
+    audit('human','deleteListing','删除房源 '+id+' '+name);
+    closeDrawer();save();renderAll();
+    toast('已删除「'+name+'」',function(){restore(snap);});
+  };
+}
+function closeDrawer(){$('drawer').classList.remove('on');$('scrim').classList.remove('on');}
+$('dwClose').onclick=closeDrawer;
+$('scrim').onclick=function(){closeDrawer();[].forEach.call(document.querySelectorAll('.modal'),function(m){m.classList.remove('on');});};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer();[].forEach.call(document.querySelectorAll('.modal'),function(m){m.classList.remove('on');});}});
+
+$('threadFilter').onclick=function(e){if(!e.target.dataset.f)return;[].forEach.call(this.children,function(b){b.className='';});e.target.className='on';renderThreads();};
+$('viewSeg').onclick=function(e){if(!e.target.dataset.v)return;S.view=e.target.dataset.v;[].forEach.call(this.children,function(b){b.className=b.dataset.v===S.view?'on':'';});document.body.classList.toggle('clientview',S.view==='client');renderConv();};
+$('stockTab').onclick=function(e){if(!e.target.dataset.t)return;S.tab=e.target.dataset.t;syncTab();renderStock();};
+
+var composing=false;
+var FMAP={fKw:'kw',fMin:'min',fMax:'max'};
+Object.keys(FMAP).forEach(function(id){
+  var el=$(id);
+  el.addEventListener('compositionstart',function(){composing=true;});
+  el.addEventListener('compositionend',function(){composing=false;S.filter[FMAP[id]]=el.value;renderStock();});
+  el.addEventListener('input',function(){if(composing)return;S.filter[FMAP[id]]=el.value;renderStock();});
+});
+$('fDist').onchange=function(){S.filter.dist=this.value;renderStock();};
+$('fType').onchange=function(){S.filter.type=this.value;renderStock();};
+$('fSort').onchange=function(){S.sort=this.value;renderStock();};
+$('fReset').onclick=function(){S.filter={kw:'',dist:'',type:'',min:'',max:''};S.sort='asc';renderStock();toast('筛选已重置');};
+$('bulkClear').onclick=function(){S.bulk=[];renderStock();};
+$('bulkPush').onclick=function(){
+  var ids=S.bulk.slice(),n=0;
+  ids.forEach(function(id){var l=listingById(id);if(l&&l.status==='active'){if(pushListing(id))n++;}});
+  S.bulk=[];renderStock();toast('已批量推送 '+n+' 套整合卡片');
+};
+$('bulkDel').onclick=function(){
+  if(!S.bulk.length)return;
+  var snap=snapshot();var n=S.bulk.length;
+  S.listings=S.listings.filter(function(l){return S.bulk.indexOf(l.id)<0;});
+  audit('human','bulkDelete','批量删除 '+n+' 套房源');
+  S.bulk=[];S.selProp=null;save();renderAll();
+  toast('已删除 '+n+' 套',function(){restore(snap);});
+};
+$('btnSend').onclick=function(){var v=$('msgInput').value.trim();if(!v)return;$('msgInput').value='';if(S.view==='client')receiveVisitor(v);else sendAgent(v,'human');};
+$('msgInput').onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing)$('btnSend').click();};
+$('btnAudit').onclick=function(){renderAudit();$('auditModal').classList.add('on');};
+$('btnCoop').onclick=function(){$('coopModal').classList.add('on');};
+[].forEach.call(document.querySelectorAll('[data-close]'),function(b){b.onclick=function(){$(b.dataset.close).classList.remove('on');};});
+$('btnParse').onclick=function(){
+  var t=$('coopText').value.trim();if(!t){toast('请先粘贴放盘短讯');return;}
+  var dist=(t.match(/铜锣湾|銅鑼灣|旺角|太子|尖沙咀/)||['旺角'])[0];dist=dist==='銅鑼灣'?'铜锣湾':dist;
+  var price=+(t.match(/租\s*(\d{4,6})/)||t.match(/\$(\d{4,6})/)||[0,0])[1]||0;
+  var area=+(t.match(/(\d{2,4})\s*呎/)||[0,0])[1]||null;
+  var bld=(t.match(/(?:銅鑼灣|铜锣湾|旺角|太子|尖沙咀)\s*([^\s]{2,12}(?:大廈|大厦|大樓|大楼|號|号))/)||[,''])[1]||dist+'新录盘';
+  var type=/studio|開放|开放/.test(t)?'studio':(/2x1|两房|兩房/.test(t)?'2x1':'套房');
+  var l={id:'r'+Date.now(),dist:dist,bld:bld,unit:'群录盘 '+new Date().toLocaleTimeString('zh-HK',{hour:'2-digit',minute:'2-digit'}),type:type,price:price||8000,area:area,elev:/電梯|电梯/.test(t)?'有':'',amen:t,trans:'',high:'',target:'',status:'active',note:'行家群 mock 解析录入'};
+  S.listings.unshift(l);audit('human','coopImport','行家群录盘解析录入：'+dist+' '+bld+' HK$'+l.price);
+  $('parseOut').innerHTML='<div class="audit"><b>解析成功</b> · '+esc(dist)+' · '+esc(bld)+' · '+esc(type)+' · '+(area?area+'呎':'面积待补')+' · HK$'+Number(l.price).toLocaleString()+'<br>已录入房源库（在盘），可立即搜索与推送。</div>';
+  save();renderStock();toast('已录盘：'+bld);
+};
+$('btnExport').onclick=function(){
+  var blob=new Blob([JSON.stringify({exportedAt:now(),agent:'茵梦 Yinmeng Wong',audit:S.audit,review:S.review,listings:S.listings},null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hk-nest-audit.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  toast('已导出留痕 JSON');
+};
+$('btnReset').onclick=function(){
+  var snap=snapshot();
+  S=fresh();
+  document.body.classList.remove('clientview');
+  [].forEach.call(document.querySelectorAll('#viewSeg button'),function(b){b.className=b.dataset.v==='agent'?'on':'';});
+  [].forEach.call(document.querySelectorAll('#threadFilter button'),function(b){b.className=b.dataset.f==='all'?'on':'';});
+  save();syncTab();renderViews();renderAll();
+  toast('演示数据已重置',function(){restore(snap);});
+};
+
+initFilters();syncTab();renderViews();renderAll();
 })();
 </script>
 </body>
