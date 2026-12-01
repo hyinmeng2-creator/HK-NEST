@@ -23,9 +23,9 @@ function avatarColor(name) {
 }
 
 function avatarHtml(name, sizeClass = "thread-avatar") {
-  const initial = escapeHtml((name || "?").trim().charAt(0).toUpperCase());
-  const [bg, fg] = avatarColor(name);
-  return `<div class="${sizeClass} avatar-initials" style="background:${bg};color:${fg}">${initial}</div>`;
+    // 使用 DiceBear API 生成卡通头像，seed 用名字保证每个客户头像固定
+    const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name || "default")}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+    return `<img class="${sizeClass}" src="${avatarUrl}" style="border-radius: 50%; object-fit: cover; background: #fff;" alt="${escapeHtml(name || '')}">`;
 }
 
 export function renderAll() {
